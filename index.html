@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CBS FC Practice Sign-ups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* Layout: one column of fixture cards, each a date block + body; teams render as kit-coloured columns. */
+:root {
+  --bg: #e2efe5; --stripe: rgba(255,255,255,.1); --surface: #ffffff; --surface-2: #f6f8f6; --ink: #121814; --muted: #5a675f; --line: #d5ddd7;
+  --accent: #1c6a43; --accent-ink: #ffffff; --accent-soft: #dcefe3;
+  --warn: #9a5b06; --warn-soft: #fbefd9; --danger: #b42318; --danger-soft: #fbe4e1;
+  --kit-black: #17191b; --kit-black-ink: #ffffff; --kit-white: #ffffff; --kit-white-ink: #121814;
+  --kit-red: #c8102e; --kit-red-ink: #ffffff; --kit-blue: #1d4fd8; --kit-blue-ink: #ffffff;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1310; --surface: #161d19; --surface-2: #1c2520; --ink: #e6ede8; --muted: #95a39a; --line: #2b3530;
+  --accent: #52c48a; --accent-ink: #08130d; --accent-soft: #1d3a2a;
+  --warn: #f0b45a; --warn-soft: #3a2c14; --danger: #f2877c; --danger-soft: #3d1d1a;
+  --kit-black: #050606; --kit-white: #f4f6f4; --stripe: rgba(255,255,255,.008); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1310; --surface: #161d19; --surface-2: #1c2520; --ink: #e6ede8; --muted: #95a39a; --line: #2b3530;
+  --accent: #52c48a; --accent-ink: #08130d; --accent-soft: #1d3a2a;
+  --warn: #f0b45a; --warn-soft: #3a2c14; --danger: #f2877c; --danger-soft: #3d1d1a;
+  --kit-black: #050606; --kit-white: #f4f6f4; --stripe: rgba(255,255,255,.008); color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: repeating-linear-gradient(90deg, var(--stripe) 0 72px, transparent 72px 144px) fixed, var(--bg); min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45 }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px }
+header.top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between }
+.brand h1 { font-family: var(--display); font-weight: 700; font-size: 2.4rem; line-height: 1; margin: 0; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance }
+.brand p { margin: 6px 0 0; color: var(--muted) }
+nav.tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px }
+nav.tabs button { border: 0; background: transparent; color: var(--muted); font: 600 13px var(--body); padding: 6px 14px; border-radius: 999px; cursor: pointer }
+nav.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg) }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px }
+.me { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.me .label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.me strong { font-size: 15px }
+.notice { border-radius: 8px; padding: 10px 12px; font-size: 13px }
+.notice.warn { background: var(--warn-soft); color: var(--warn) }
+.notice.info { background: var(--accent-soft); color: var(--ink) }
+.notice.err { background: var(--danger-soft); color: var(--danger) }
+
+input[type="text"], select { font: 14px var(--body); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; min-width: 0 }
+input[type="text"] { width: 240px; max-width: 100% }
+button { font-family: var(--body) }
+.btn { font: 600 13px var(--body); border-radius: 7px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink) }
+.btn:hover:not(:disabled) { border-color: var(--ink) }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08) }
+.btn.danger { color: var(--danger); border-color: var(--danger) }
+.btn.small { padding: 5px 10px; font-size: 12px }
+.btn.link { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; font-weight: 500 }
+.btn:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+h2.section { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 1.05rem; color: var(--muted); margin: 8px 0 -6px }
+
+.fixture { display: grid; grid-template-columns: 76px 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.fixture.cancelled { opacity: .7 }
+.datecol { background: var(--ink); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 14px 6px; font-family: var(--display); text-transform: uppercase; line-height: 1 }
+.datecol .dow { font-size: 15px; letter-spacing: .1em; opacity: .75 }
+.datecol .day { font-size: 40px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums }
+.datecol .mon { font-size: 15px; letter-spacing: .1em }
+.fbody { padding: 14px 18px 18px; display: grid; gap: 14px; min-width: 0 }
+.fhead { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between }
+.fhead h3 { margin: 0; font-family: var(--display); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em }
+.meta { color: var(--muted); margin: 2px 0 0; font-size: 13px }
+.pill { font: 600 11px var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; white-space: nowrap }
+.pill.open { background: var(--accent-soft); color: var(--accent) }
+.pill.closed { background: var(--warn-soft); color: var(--warn) }
+.pill.live { background: var(--accent); color: var(--accent-ink) }
+.pill.done, .pill.cancelled { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line) }
+
+.cap { display: grid; gap: 6px }
+.cap .nums { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted) }
+.cap .nums b { color: var(--ink); font-family: var(--display); font-size: 20px; font-variant-numeric: tabular-nums }
+.bar { display: grid; grid-template-columns: repeat(40, 1fr); gap: 2px; height: 8px }
+.bar i { background: var(--line); border-radius: 1px }
+.bar i.on { background: var(--accent) }
+
+.action { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 12px; background: var(--surface-2); border-radius: 8px }
+.action .status { flex: 1 1 200px; min-width: 0 }
+.action .status b { display: block; font-size: 14px }
+.action .status span { color: var(--muted); font-size: 12.5px }
+
+details.lists summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted) }
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: n }
+.names li { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; padding: 3px 0; border-bottom: 1px dashed var(--line) }
+.names li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.names li.mine .nm { font-weight: 700 }
+.names .num { color: var(--muted); font-variant-numeric: tabular-nums; width: 18px; text-align: right; font-size: 11.5px }
+.pos { font: 600 10px var(--body); letter-spacing: .05em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; min-width: 32px; text-align: center }
+.pos.GK { color: var(--warn); border-color: var(--warn) }
+.lvl { font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--accent); font-weight: 600 }
+.x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 2px; line-height: 1 }
+.x.confirm { color: var(--danger); font-size: 11px; font-weight: 600 }
+.subhead { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-top: 14px }
+
+.teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px }
+.kit { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); min-width: 0 }
+.kit header { display: flex; align-items: center; gap: 10px; padding: 10px 12px }
+.kit header .shirt { width: 26px; height: 24px; clip-path: polygon(0 22%, 26% 0, 38% 9%, 62% 9%, 74% 0, 100% 22%, 88% 42%, 78% 36%, 78% 100%, 22% 100%, 22% 36%, 12% 42%) }
+.kit header h4 { margin: 0; font-family: var(--display); font-size: 1.3rem; text-transform: uppercase; letter-spacing: .04em; flex: 1 }
+.kit header .ct { font-size: 12px; opacity: .8; font-variant-numeric: tabular-nums; text-align: right }
+.kit.black header { background: var(--kit-black); color: var(--kit-black-ink) }
+.kit.white header { background: var(--kit-white); color: var(--kit-white-ink); border-bottom: 1px solid var(--line) }
+.kit.red header { background: var(--kit-red); color: var(--kit-red-ink) }
+.kit.blue header { background: var(--kit-blue); color: var(--kit-blue-ink) }
+.kit.black .shirt { background: var(--kit-black-ink) } .kit.white .shirt { background: var(--kit-white-ink) }
+.kit.red .shirt, .kit.blue .shirt { background: #ffffff }
+.kit ol { list-style: none; margin: 0; padding: 8px 12px 10px; display: grid; gap: 3px }
+.kit li { display: flex; gap: 8px; align-items: center; font-size: 13px; min-width: 0 }
+.kit li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.kit li.mine .nm { font-weight: 700 }
+
+.admin { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px }
+.admin .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.admin .tag { font: 700 10px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-right: 4px }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden }
+.seg button { border: 0; background: var(--surface); color: var(--ink); font: 600 12px var(--body); padding: 6px 10px; cursor: pointer; border-right: 1px solid var(--line) }
+.seg button:last-child { border-right: 0 }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+.seg button:disabled { color: var(--muted); cursor: default; opacity: .5 }
+.att { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px }
+.muted { color: var(--muted) }
+.empty { color: var(--muted); font-size: 13px; padding: 4px 0 }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap }
+th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface-2); position: sticky; top: 0 }
+td.n { font-variant-numeric: tabular-nums; text-align: right }
+td select { padding: 4px 6px; font-size: 13px }
+.board { font-size: 11px; color: var(--accent); font-weight: 600 }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+
+.pill.soon { background: var(--surface-2); color: var(--ink); border: 1px dashed var(--line) }
+.livedot { margin-left: 10px; font: 600 10px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.livedot::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 5px; vertical-align: 1px; animation: pulse 2s ease-in-out infinite }
+@keyframes pulse { 50% { opacity: .35 } }
+.ns { font: 700 10px var(--body); color: var(--danger); background: var(--danger-soft); border-radius: 4px; padding: 1px 5px; white-space: nowrap }
+.notice.promo { background: var(--accent); color: var(--accent-ink); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 13.5px }
+.notice.promo .btn { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink) }
+.attrow { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 0; border-bottom: 1px dashed var(--line); font-size: 13px }
+.attrow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.attrow.isns .nm { color: var(--danger) }
+td.wrapcell { white-space: normal; min-width: 220px }
+.av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; background: var(--line) }
+.av.md { width: 30px; height: 30px }
+.av.ini { display: inline-flex; align-items: center; justify-content: center; color: #ffffff; font: 700 9px var(--body); letter-spacing: .02em }
+.av.md.ini { font-size: 11px }
+.who { display: flex; align-items: center; gap: 10px }
+.photobtns { display: inline-flex; gap: 8px; margin-left: 4px; font-size: 12px }
+.nscheck { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap }
+.attrow.isns .nscheck { color: var(--danger); font-weight: 600 }
+.kit li.colhead { font: 600 10px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding-bottom: 2px }
+.kit li.isns .nm { color: var(--danger); text-decoration: line-through }
+.teams.wide { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)) }
+@media (max-width: 400px) { .teams.wide { grid-template-columns: 1fr } }
+.kit li.brow { display: grid; grid-template-columns: 22px minmax(0, 1fr) 36px 28px 70px 46px; gap: 6px; align-items: center }
+.kit li.brow.colhead span:nth-child(n+3) { text-align: center }
+.kit li.brow .pos { min-width: 0 }
+.kit li.brow .lvl { text-align: center }
+.kit li.brow select.mv { max-width: 70px; width: 100% }
+.kit li.brow input.nsbox { justify-self: center; margin: 0 }
+.kitfoot { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface-2); font-size: 12px; color: var(--muted) }
+.kitfoot b { font-family: var(--display); font-size: 1.2rem; color: var(--ink); font-variant-numeric: tabular-nums }
+input.nsbox { width: 16px; height: 16px; margin: 0 6px 0 0; accent-color: var(--danger); cursor: pointer; flex: none }
+input.nsbox:disabled { cursor: default; opacity: .45 }
+.draft { display: grid; gap: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface-2) }
+.draftbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center }
+.dstate { font: 700 11px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--warn) }
+.draftbar.live .dstate { color: var(--accent) }
+.kit li.dropped .nm { text-decoration: line-through; color: var(--muted) }
+select.mv { padding: 2px 4px; font-size: 11.5px; border-radius: 5px; max-width: 84px }
+.viewbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--ink); color: var(--bg); border-radius: 10px; padding: 10px 14px }
+.viewbar .who { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 1.05rem }
+.viewbar .what { flex: 1 1 260px; font-size: 12.5px; opacity: .85; min-width: 0 }
+.viewbar .btn { background: transparent; color: var(--bg); border-color: currentColor }
+.viewbar.preview { background: var(--accent-soft); color: var(--ink) }
+.viewbar.preview .btn { color: var(--ink) }
+#notices { display: grid; gap: 10px }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 13px; max-width: calc(100% - 32px); z-index: 20 }
+.foot { color: var(--muted); font-size: 12px; text-align: center }
+
+@media (max-width: 520px) {
+  .fixture { grid-template-columns: 1fr }
+  .datecol { flex-direction: row; gap: 8px; justify-content: flex-start; padding: 10px 16px; align-items: baseline }
+  .datecol .day { font-size: 26px; margin: 0 }
+  .brand h1 { font-size: 2rem }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">
+      <h1>CBS FC Practice</h1>
+      <p>Mon &amp; Wed 12:40–1:40 PM · Fri 11 AM–12 PM · 40 spots, then waitlist</p>
+    </div>
+    <nav class="tabs" id="tabs" hidden>
+      <button type="button" id="tab-practices" aria-selected="true">Practices</button>
+      <button type="button" id="tab-roster" aria-selected="false">Members</button>
+    </nav>
+  </header>
+  <section class="panel" id="me">
+    <div class="empty">Connecting to the sign-up sheet…</div>
+  </section>
+  <div id="notices"></div>
+  <main id="main" style="display:grid;gap:16px"></main>
+  <p class="foot">Sign-ups open 24 hours before kickoff and close 2 hours before. The list updates live. Teams appear once the board publishes them. You can drop out until kickoff, and the first person on the waitlist moves up.</p>
+</div>
+<datalist id="roster-names"></datalist>
+<input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<div id="toast" hidden></div>
+
+<script type="module">
+/* ============================================================
+   STEP 1 OF SETUP: paste your Firebase web app config here.
+   (Firebase console → Project settings → Your apps → Web app → "Config")
+   These values are not secret; access is controlled by firestore.rules.
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDKKp6N3sowTeqYYu2jSIfY-1er_dVvleA",
+  authDomain: "cbs-fc.firebaseapp.com",
+  projectId: "cbs-fc",
+  storageBucket: "cbs-fc.firebasestorage.app",
+  messagingSenderId: "1083289479806",
+  appId: "1:1083289479806:web:861d620d52a098e36c862f"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const CAP = 40, TZ = "America/New_York";
+const SLOTS = { 1: { s: [12, 40], e: [13, 40] }, 3: { s: [12, 40], e: [13, 40] }, 5: { s: [11, 0], e: [12, 0] } };
+const KITS = ["black", "white", "red", "blue"];
+const POS_ORDER = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+const LEVELS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+
+const S = {
+  db: null, authUser: null, uid: null, admin: false, ready: false, noDb: false, setupNeeded: false,
+  roster: {}, rosterExists: null, levels: {}, levelsExists: null, info: {}, infoExists: null, preview: false,
+  signups: {}, teams: {}, drafts: {}, cancelled: {}, log: {}, photos: {},
+  loaded: {}, slow: false, tab: "practices", busy: false,
+  confirming: null, autoTried: new Set(), err: null, rosterFilter: ""
+};
+
+/* ---------- Firestore adapter (keeps the app's original collection().doc() style) ----------
+   set = replace the whole document; update = deep-merge fields into it (creates it if missing). */
+function wrapDb(fs) {
+  const docW = ref => ({
+    set: d => setDoc(ref, d),
+    update: d => setDoc(ref, d, { merge: true }),
+    delete: () => deleteDoc(ref),
+    collection: name => collW(collection(ref, name)),
+    onSnapshot: (ok, bad) => onSnapshot(ref, { includeMetadataChanges: true },
+      s => ok({ exists: s.exists(), data: () => s.data(), metadata: s.metadata, id: s.id }), bad)
+  });
+  const collW = ref => ({
+    doc: id => docW(doc(ref, id)),
+    onSnapshot: (ok, bad) => onSnapshot(ref, { includeMetadataChanges: true }, ok, bad)
+  });
+  return { collection: path => collW(collection(fs, ...path.split("/"))) };
+}
+
+/* ---------- time helpers (New York) ---------- */
+const partsFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+function nyParts(d) { const o = {}; for (const p of partsFmt.formatToParts(d)) o[p.type] = p.value; return { y: +o.year, m: +o.month, d: +o.day, h: (+o.hour) % 24, mi: +o.minute }; }
+function nyDate(y, m, d, h, mi) {
+  const want = Date.UTC(y, m - 1, d, h, mi); let t = want;
+  for (let i = 0; i < 3; i++) { const p = nyParts(new Date(t)); t += want - Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi); }
+  return new Date(t);
+}
+const pad = n => String(n).padStart(2, "0");
+const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+const fmtWhen = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", hour: "numeric", minute: "2-digit" });
+const fmtDow = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" });
+const fmtLongDow = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "long" });
+const fmtMon = new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short" });
+function rel(ms) {
+  const m = Math.max(0, Math.round(ms / 60000)); const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  if (d) return `${d}d ${h}h`; if (h) return `${h}h ${mm}m`; return `${mm}m`;
+}
+function practiceList(now) {
+  const p = nyParts(now), out = [];
+  for (let off = -5; off <= 9; off++) {
+    const dd = new Date(Date.UTC(p.y, p.m - 1, p.d + off)); const sl = SLOTS[dd.getUTCDay()]; if (!sl) continue;
+    const y = dd.getUTCFullYear(), m = dd.getUTCMonth() + 1, d = dd.getUTCDate();
+    const start = nyDate(y, m, d, ...sl.s), end = nyDate(y, m, d, ...sl.e);
+    out.push({ id: `${y}-${pad(m)}-${pad(d)}`, d, start, end, opens: new Date(start.getTime() - 864e5), closes: new Date(start.getTime() - 2 * 36e5) });
+  }
+  return out;
+}
+function statusOf(pr, now) {
+  if (S.cancelled[pr.id]) return "cancelled";
+  if (now < pr.opens) return "soon";
+  if (now < pr.closes) return "open";
+  if (now < pr.start) return "closed";
+  if (now < pr.end) return "live";
+  return "done";
+}
+
+/* ---------- names & sign-ups ---------- */
+function slugify(s) { return s.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function cleanName(s) { return s.replace(/[⁠​﻿]/g, "").replace(/\s+/g, " ").trim(); }
+function nameOf(slug) {
+  if (S.roster[slug]) return S.roster[slug].name;
+  for (const d of Object.values(S.signups)) if (d.player === slug && d.name) return d.name;
+  return slug;
+}
+function posOf(slug) { return S.info[slug]?.pos || "—"; }
+/* Board member = signed-in Google email is on the board list (config/board in Firestore).
+   Board view = a board member who isn't previewing the member view. Members never receive positions, levels or draft teams. */
+function isBoard() { return S.admin; }
+function board() { return isBoard() && !S.preview; }
+
+/* ---------- profile pictures ---------- */
+function uidFor(slug) { for (const [k, d] of Object.entries(S.signups)) if (d.player === slug && !d.manual) return k; return null; }
+function initials(n) { const p = n.split(" ").filter(Boolean); return ((p[0]?.[0] || "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
+const AV_COLORS = ["#1c6a43", "#9a3412", "#1e40af", "#6b21a8", "#0f766e", "#a16207", "#be123c", "#334155"];
+function initialsAv(slug, cls) { return h("span", { class: cls + " ini", style: `background:${AV_COLORS[hashStr(slug) % AV_COLORS.length]}`, "aria-hidden": "true" }, initials(nameOf(slug))); }
+function avatar(slug, cls = "av") {
+  // 1) photo uploaded by the board; 2) the player's own Google photo; 3) initials
+  const photo = S.photos[slug]?.data;
+  if (typeof photo === "string" && photo.startsWith("data:image/")) {
+    const img = h("img", { class: cls, src: photo, alt: "", loading: "lazy" });
+    img.onerror = () => img.replaceWith(initialsAv(slug, cls));
+    return img;
+  }
+  const uid = uidFor(slug), g = uid ? S.signups[uid]?.avatar : null;
+  if (typeof g === "string" && g.startsWith("https://")) {
+    const img = h("img", { class: cls, src: g, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    img.onerror = () => img.replaceWith(initialsAv(slug, cls));
+    return img;
+  }
+  return initialsAv(slug, cls);
+}
+/* Photos are stored as small (128px) JPEG data URLs, one Firestore document each, so no paid Storage bucket is needed. */
+async function shrinkImage(file) {
+  const bmp = await createImageBitmap(file), size = 128;
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const sc = Math.max(size / bmp.width, size / bmp.height), w = bmp.width * sc, hh = bmp.height * sc;
+  c.getContext("2d").drawImage(bmp, (size - w) / 2, (size - hh) / 2, w, hh);
+  return c.toDataURL("image/jpeg", 0.8);
+}
+async function setPhoto(slug, file) {
+  const ref = S.db.collection("photos").doc(slug);
+  if (!file) { await ref.delete(); return; }
+  if (file.size > 20 * 1024 * 1024) throw { code: "too_large" };
+  let data;
+  try { data = await shrinkImage(file); } catch { throw { code: "unsupported_type" }; }
+  await ref.set({ data, at: Date.now() });
+}
+function draftRef(pid) { return S.db.collection("admin").doc("drafts").collection("teams").doc(pid); }
+async function setInfo(patch) { await S.db.collection("admin").doc("players").update({ players: patch }); }
+function levelOf(slug) { const l = S.levels[slug]; return typeof l === "number" ? l : 3; }
+function entriesFor(pid) {
+  const seen = new Map();
+  for (const [key, doc] of Object.entries(S.signups)) {
+    const ts = doc.practices?.[pid]; if (typeof ts !== "number" || !doc.player) continue;
+    const prev = seen.get(doc.player);
+    if (!prev || ts < prev.ts) seen.set(doc.player, { key, slug: doc.player, ts });
+  }
+  const list = [...seen.values()].sort((a, b) => a.ts - b.ts || a.key.localeCompare(b.key));
+  return { all: list, confirmed: list.slice(0, CAP), waitlist: list.slice(CAP) };
+}
+function myDoc() { return S.uid ? S.signups[S.uid] : null; }
+function mySlug() { return myDoc()?.player || null; }
+function claimedBy(slug) {
+  for (const [k, d] of Object.entries(S.signups)) if (d.player === slug && !d.manual && k !== S.uid) return k;
+  return null;
+}
+
+async function writeSignup(key, mutate) {
+  const cur = S.signups[key] ? structuredClone(S.signups[key]) : { practices: {} };
+  cur.practices = cur.practices || {};
+  mutate(cur);
+  if (key === S.uid) { if (S.authUser?.photoURL) cur.avatar = S.authUser.photoURL; else delete cur.avatar; }
+  const cutoff = practiceList(new Date(Date.now() - 30 * 864e5))[0]?.id || "";
+  for (const k of Object.keys(cur.practices)) if (k < cutoff) delete cur.practices[k];
+  await S.db.collection("signups").doc(key).set(cur);
+}
+
+/* ---------- team balancing ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function validKs(n) { const ks = [2, 3, 4].filter(k => n >= 6 * k && n <= 10 * k); return ks.length ? ks : [2]; }
+function makeTeams(players, k, seed) {
+  const rnd = mulberry32(seed), n = players.length;
+  const sizes = Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0));
+  const P = players.map(p => ({ ...p, pi: POS_ORDER[p.pos] ?? 2, strong: p.level >= 4 ? 1 : 0 }));
+  function cost(assign) {
+    const sum = new Array(k).fill(0), cnt = new Array(k).fill(0), pos = Array.from({ length: k }, () => [0, 0, 0, 0]), st = new Array(k).fill(0);
+    for (let i = 0; i < n; i++) { const t = assign[i]; sum[t] += P[i].level; cnt[t]++; pos[t][P[i].pi]++; st[t] += P[i].strong; }
+    const avg = sum.map((s, t) => s / cnt[t]);
+    const spread = Math.max(...avg) - Math.min(...avg);
+    const sp = a => Math.max(...a) - Math.min(...a);
+    const gk = sp(pos.map(x => x[0])), def = sp(pos.map(x => x[1])), fwd = sp(pos.map(x => x[3])), str = sp(st);
+    return spread + 0.01 * Math.max(0, gk - 1) + 0.002 * (Math.max(0, def - 1) + Math.max(0, fwd - 1) + Math.max(0, str - 1));
+  }
+  function climb(assign) {
+    let c = cost(assign), improved = true, guard = 0;
+    while (improved && guard++ < 200) {
+      improved = false;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        if (assign[i] === assign[j]) continue;
+        [assign[i], assign[j]] = [assign[j], assign[i]];
+        const c2 = cost(assign);
+        if (c2 < c - 1e-9) { c = c2; improved = true; } else [assign[i], assign[j]] = [assign[j], assign[i]];
+      }
+    }
+    return c;
+  }
+  let best = null, bestC = Infinity;
+  for (let r = 0; r < 30; r++) {
+    const order = P.map((_, i) => i).sort(() => rnd() - .5);
+    const assign = new Array(n);
+    if (r === 0) {
+      order.sort((a, b) => P[b].level - P[a].level);
+      const fill = new Array(k).fill(0); let t = 0, dir = 1;
+      for (const i of order) {
+        while (fill[t] >= sizes[t]) { t += dir; if (t >= k || t < 0) { dir = -dir; t += dir; } }
+        assign[i] = t; fill[t]++;
+        t += dir; if (t >= k || t < 0) { dir = -dir; t += dir; }
+      }
+      for (let i = 0; i < n; i++) if (assign[i] === undefined) assign[i] = fill.findIndex((f, x) => f < sizes[x]);
+    } else {
+      let idx = 0; sizes.forEach((sz, t) => { for (let q = 0; q < sz; q++) assign[order[idx++]] = t; });
+    }
+    const c = climb(assign);
+    if (c < bestC) { bestC = c; best = assign.slice(); }
+  }
+  const teams = Array.from({ length: k }, () => []);
+  best.forEach((t, i) => teams[t].push(P[i].slug));
+  // strongest-average team doesn't always wear black: shuffle kit order
+  return teams.sort(() => rnd() - .5);
+}
+async function generateTeams(pid, k, seed) {
+  const { confirmed } = entriesFor(pid);
+  if (confirmed.length < 2) return;
+  const players = confirmed.map(e => ({ slug: e.slug, level: levelOf(e.slug), pos: S.info[e.slug]?.pos || "MID" }));
+  const ks = validKs(players.length);
+  if (!ks.includes(k)) k = ks[0];
+  seed = seed ?? hashStr(pid + players.map(p => p.slug).join());
+  const teams = makeTeams(players, k, seed);
+  await draftRef(pid).set({
+    k, seed, generatedAt: Date.now(),
+    lineup: players.map(p => p.slug).sort(),
+    teams: teams.map((slugs, i) => ({ kit: KITS[i], players: slugs }))
+  });
+}
+
+/* ---------- DOM helpers ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return el;
+}
+let toastT;
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+function errMsg(e) {
+  if (e?.code === "permission-denied") return "You don't have permission to change this. Ask a board member.";
+  if (e?.code === "unsupported_type") return "That photo couldn't be read. Use a JPG, PNG or WebP image.";
+  if (e?.code === "too_large") return "That photo is too large. Use one under 20 MB.";
+  if (e?.code === "resource-exhausted") return "The free daily limit for the sign-up sheet was reached. Try again tomorrow.";
+  return "That didn't save. Check your connection and try again.";
+}
+async function act(fn, okMsg) {
+  if (S.busy) return; S.busy = true; render(true);
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (e) { console.error(e); toast(errMsg(e)); }
+  finally { S.busy = false; render(true); }
+}
+
+/* ---------- sign-in ---------- */
+let auth = null;
+async function doSignIn() {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) {
+    console.error(e);
+    if (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/cancelled-popup-request") return;
+    if (e?.code === "auth/unauthorized-domain") toast("This web address isn't approved for sign-in yet. Add it under Firebase → Authentication → Settings → Authorized domains.");
+    else toast("Sign-in didn't work. Allow pop-ups for this site and try again.");
+  }
+}
+async function doSignOut() { await signOut(auth); location.reload(); }
+
+/* ---------- rendering ---------- */
+let pending = false;
+function render(force) {
+  const a = document.activeElement;
+  if (!force && a && (a.tagName === "INPUT" && a.type !== "checkbox" || a.tagName === "SELECT") && document.getElementById("app").contains(a)) { pending = true; return; }
+  pending = false;
+  renderMe(); renderNotices();
+  document.getElementById("tabs").hidden = !board();
+  document.getElementById("tab-practices").setAttribute("aria-selected", S.tab === "practices");
+  document.getElementById("tab-roster").setAttribute("aria-selected", S.tab === "roster");
+  const main = document.getElementById("main"); main.replaceChildren();
+  if (S.uid) {
+    if (S.tab === "roster" && board()) main.append(renderRoster(), renderLog());
+    else main.append(...renderPractices());
+  }
+  const dl = document.getElementById("roster-names");
+  const names = Object.values(S.roster).map(p => p.name).sort((a, b) => a.localeCompare(b));
+  if (dl.childElementCount !== names.length) dl.replaceChildren(...names.map(n => h("option", { value: n })));
+  autoTeams();
+}
+document.getElementById("app").addEventListener("focusout", () => { if (pending) setTimeout(() => render(), 250); });
+document.getElementById("photo-input").addEventListener("change", e => {
+  const f = e.target.files?.[0], slug = S.photoFor; e.target.value = "";
+  if (f && slug && S.db) act(() => setPhoto(slug, f), `Photo saved for ${nameOf(slug)}`);
+});
+document.getElementById("tab-practices").onclick = () => { S.tab = "practices"; render(true); };
+document.getElementById("tab-roster").onclick = () => { S.tab = "roster"; render(true); };
+function renderNotices() {
+  const box = document.getElementById("notices"); box.replaceChildren();
+  if (S.setupNeeded) {
+    box.append(h("div", { class: "notice warn" }, "Setup needed: paste your Firebase config into FIREBASE_CONFIG at the top of the script in index.html (see README)."));
+    return;
+  }
+  if (isBoard()) {
+    box.append(h("div", { class: "viewbar" + (S.preview ? " preview" : "") },
+      h("span", { class: "who" }, S.preview ? "Member view" : "Board view"),
+      h("span", { class: "what" }, S.preview
+        ? "This is what club members see: names only, sign up and drop out, and teams once you publish them."
+        : "Add and remove players, draft and publish teams, cancel practices and record attendance. Levels, positions and draft teams are visible only here."),
+      h("button", { class: "btn small", type: "button", onclick: () => { S.preview = !S.preview; S.tab = "practices"; S.confirming = null; render(true); } },
+        S.preview ? "Back to board view" : "Preview member view")));
+  }
+  // "You're in" notice for anyone who moved up from the waitlist
+  const md = myDoc(), now = new Date();
+  if (md?.waitlisted && !S.preview) {
+    for (const pr of practiceList(now)) {
+      if (!md.waitlisted[pr.id] || pr.end <= now) continue;
+      const { confirmed } = entriesFor(pr.id);
+      if (!confirmed.some(e => e.slug === md.player)) continue;
+      box.append(h("div", { class: "notice promo" },
+        h("span", null, h("b", null, `You're in for ${fmtLongDow.format(pr.start)}!`), ` A spot opened up and you moved off the waitlist into “Who's coming” (${fmtTime.format(pr.start)}). If you can't make it, drop out so the next person gets the spot.`),
+        h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => writeSignup(S.uid, d => { if (d.waitlisted) delete d.waitlisted[pr.id]; })) }, "Got it")));
+    }
+  }
+  if (S.noDb) box.append(h("div", { class: "notice warn" }, "Couldn't connect to the sign-up sheet. Check your connection and refresh."));
+  else if (S.slow) box.append(h("div", { class: "notice warn" }, "The sign-up sheet is taking a while to load. What you see may be out of date."));
+  if (S.ready && S.uid && S.loaded.roster && S.rosterExists === false && isBoard()) box.append(h("div", { class: "notice warn" }, "The member roster is empty. Add players on the Members tab."));
+}
+
+function renderMe() {
+  const box = document.getElementById("me"); box.replaceChildren();
+  if (S.setupNeeded) { box.append(h("div", { class: "empty" }, "Sign-ups aren't set up yet.")); return; }
+  if (!S.ready) { box.append(h("div", { class: "empty" }, "Connecting to the sign-up sheet…")); return; }
+  if (!S.uid) {
+    box.append(h("div", { class: "me" },
+      h("span", { class: "muted" }, "Sign in to see who's coming and sign up."),
+      h("button", { class: "btn primary", type: "button", onclick: doSignIn }, "Sign in with Google")));
+    return;
+  }
+  const signOutBtn = h("button", { class: "btn link", type: "button", onclick: doSignOut }, "Sign out");
+  const slug = mySlug();
+  if (slug && !S.editingMe) {
+    box.append(h("div", { class: "me" },
+      h("span", { class: "label" }, "Signing up as"), h("strong", { text: nameOf(slug) }),
+      !S.roster[slug] ? h("span", { class: "muted" }, "new player") : null,
+      h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = true; render(true); } }, "Not you?"),
+      h("span", { style: "flex:1" }), signOutBtn));
+    return;
+  }
+  const inp = h("input", { type: "text", id: "me-name", list: "roster-names", placeholder: "Start typing your name", autocomplete: "off", "aria-label": "Your name" });
+  const err = h("div", { class: "notice err", hidden: true });
+  const claim = (asNew) => {
+    const raw = cleanName(inp.value); if (!raw) { inp.focus(); return; }
+    const match = Object.entries(S.roster).find(([, p]) => p.name.toLowerCase() === raw.toLowerCase());
+    let slug, name = null, isNew = false;
+    if (match) slug = match[0];
+    else if (asNew) { slug = "new-" + slugify(raw); name = raw; isNew = true; }
+    else {
+      err.hidden = false; err.replaceChildren("We couldn't find “", raw, "” on the roster. Pick your name from the list, or ",
+        h("button", { class: "btn link", type: "button", onclick: () => claim(true) }, "add yourself as a new player"), ".");
+      return;
+    }
+    if (claimedBy(slug)) { err.hidden = false; err.textContent = `${nameOf(slug)} is already linked to another account. Ask a board member if that's a mistake.`; return; }
+    S.editingMe = false;
+    act(() => writeSignup(S.uid, d => { d.player = slug; if (name) d.name = name; else delete d.name; if (isNew) d.isNew = true; else delete d.isNew; }), "Saved. You can sign up below.");
+  };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); claim(false); } });
+  box.append(h("div", { class: "me" },
+    h("span", { class: "label" }, "Who are you?"), inp,
+    h("button", { class: "btn primary", type: "button", onclick: () => claim(false), disabled: S.busy }, "That's me"),
+    slug ? h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = false; render(true); } }, "Cancel") : null,
+    h("span", { style: "flex:1" }), signOutBtn), err);
+}
+
+function renderPractices() {
+  const now = new Date(); const all = practiceList(now);
+  const upcoming = all.filter(p => p.end > now).slice(0, 3);
+  const out = [];
+  out.push(h("h2", { class: "section" }, "Upcoming"));
+  upcoming.forEach(p => out.push(renderFixture(p, now)));
+  if (board()) {
+    const recent = all.filter(p => p.end <= now).slice(-3).reverse();
+    if (recent.length) { out.push(h("h2", { class: "section" }, "Recent · record attendance")); recent.forEach(p => out.push(renderFixture(p, now))); }
+  }
+  return out;
+}
+
+function nameRow(e, i, pid, status) {
+  const mine = e.slug === mySlug();
+  const cKey = "rm:" + pid + ":" + e.slug;
+  return h("li", { class: mine ? "mine" : null },
+    h("span", { class: "num" }, i + 1),
+    board() ? h("span", { class: "pos " + posOf(e.slug) }, posOf(e.slug)) : null,
+    h("span", { class: "nm", text: nameOf(e.slug), title: nameOf(e.slug) }),
+    board() ? h("span", { class: "lvl" }, levelOf(e.slug)) : null,
+    board() && S.info[e.slug]?.noShows ? h("span", { class: "ns", title: `${S.info[e.slug].noShows} no-show(s)` }, "NS " + S.info[e.slug].noShows) : null,
+    board() && status !== "done" && status !== "cancelled" ? (S.confirming === cKey
+      ? h("button", { class: "x confirm", type: "button", onclick: () => { S.confirming = null; act(() => removeFrom(pid, e.slug), `Removed ${nameOf(e.slug)}`); } }, "Remove?")
+      : h("button", { class: "x", type: "button", "aria-label": "Remove " + nameOf(e.slug), onclick: () => { S.confirming = cKey; render(true); } }, "×")) : null);
+}
+
+async function removeFrom(pid, slug) {
+  for (const [key, d] of Object.entries(S.signups)) {
+    if (d.player === slug && d.practices?.[pid] != null) await writeSignup(key, x => { delete x.practices[pid]; });
+  }
+}
+async function adminAdd(pid, rawName) {
+  const name = cleanName(rawName);
+  const m = Object.entries(S.roster).find(([, p]) => p.name.toLowerCase() === name.toLowerCase());
+  const slug = m ? m[0] : "new-" + slugify(name);
+  if (entriesFor(pid).all.some(e => e.slug === slug)) { toast(`${nameOf(slug)} is already signed up.`); return; }
+  const owner = Object.entries(S.signups).find(([k, d]) => d.player === slug && !d.manual);
+  const key = owner ? owner[0] : "manual-" + slug;
+  await writeSignup(key, d => { d.player = slug; if (!m) d.name = name; if (!owner) d.manual = true; d.practices[pid] = Date.now(); });
+  toast(`Added ${m ? m[1].name : name}`);
+}
+
+function renderFixture(pr, now) {
+  const status = statusOf(pr, now);
+  const { all, confirmed, waitlist } = entriesFor(pr.id);
+  const me = mySlug();
+  const myIdx = me ? all.findIndex(e => e.slug === me) : -1;
+  const pillText = { soon: "Not open yet", open: "Open", closed: "Sign-ups closed", live: "On now", done: "Finished", cancelled: "Cancelled" }[status];
+  let meta = `${fmtTime.format(pr.start)}–${fmtTime.format(pr.end)}`;
+  if (status === "soon") meta += ` · Sign-ups open ${fmtWhen.format(pr.opens)} (in ${rel(pr.opens - now)})`;
+  if (status === "open") meta += ` · Sign-ups close ${fmtWhen.format(pr.closes)} (in ${rel(pr.closes - now)})`;
+  else if (status === "closed") meta += ` · Kickoff in ${rel(pr.start - now)}`;
+
+  const body = h("div", { class: "fbody" },
+    h("div", { class: "fhead" },
+      h("div", null, h("h3", null, fmtLongDow.format(pr.start)), h("p", { class: "meta" }, meta)),
+      h("span", { class: "pill " + status }, pillText)));
+
+  if (status === "cancelled") {
+    body.append(h("p", { class: "empty" }, "No practice this day."));
+  } else {
+    const bar = h("div", { class: "bar", "aria-hidden": "true" }, Array.from({ length: CAP }, (_, i) => h("i", { class: i < confirmed.length ? "on" : null })));
+    body.append(h("div", { class: "cap" },
+      h("div", { class: "nums" }, h("span", null, h("b", null, confirmed.length), " / " + CAP + " in"), h("span", null, waitlist.length ? `${waitlist.length} on waitlist` : (CAP - confirmed.length) + " spots left")), bar));
+
+    if (S.uid && me && status !== "done") {
+      let line, sub, btn = null;
+      const inList = myIdx >= 0, onWait = myIdx >= CAP;
+      if (inList) {
+        line = onWait ? `You're #${myIdx - CAP + 1} on the waitlist` : "You're in";
+        sub = onWait ? "You'll move up automatically if someone drops out." : (status === "open" ? "Can't make it? Drop out so someone on the waitlist gets your spot." : "Teams are set. If you can't make it, still drop out so the board can rebalance.");
+        if (status !== "live") btn = h("button", { class: "btn danger", type: "button", disabled: S.busy, onclick: () => act(() => writeSignup(S.uid, d => { delete d.practices[pr.id]; if (d.waitlisted) delete d.waitlisted[pr.id]; }), onWait ? "Left the waitlist" : "You've dropped out") }, onWait ? "Leave waitlist" : "Drop out");
+      } else if (status === "open") {
+        const full = confirmed.length >= CAP;
+        line = full ? "Practice is full" : "You're not signed up";
+        sub = full ? `Join the waitlist as #${waitlist.length + 1}. If a spot opens, you'll see it here.` : `${CAP - confirmed.length} spots left.`;
+        btn = h("button", { class: "btn primary", type: "button", disabled: S.busy, onclick: () => act(() => writeSignup(S.uid, d => { d.practices[pr.id] = Date.now(); if (full) d.waitlisted = { ...(d.waitlisted || {}), [pr.id]: true }; }), full ? "You're on the waitlist" : "You're in!") }, full ? "Join waitlist" : "Sign up");
+      } else if (status === "soon") { line = "Sign-ups aren't open yet"; sub = `They open ${fmtWhen.format(pr.opens)}, 24 hours before kickoff.`; }
+      else { line = "Sign-ups are closed"; sub = "Sign-ups close 2 hours before kickoff."; }
+      body.append(h("div", { class: "action" }, h("div", { class: "status" }, h("b", null, line), h("span", null, sub)), btn));
+    } else if (S.uid && !me && (status === "open" || status === "soon")) {
+      body.append(h("div", { class: "action" }, h("div", { class: "status" }, h("b", null, "Pick your name above to sign up"))));
+    }
+
+    const pub = S.teams[pr.id], draft = S.drafts[pr.id];
+    if (board() && draft) body.append(renderDraft(pr, draft, pub, confirmed, status));
+    else if (pub) body.append(renderPublished(pub));
+    else if (status === "closed" || status === "live") body.append(h("p", { class: "empty" }, confirmed.length < 2 ? "Not enough players for teams." : board() ? "Teams are being drafted…" : "Teams will be posted soon."));
+
+    const det = h("details", { class: "lists" });
+    det.open = status === "open" || (board() && status !== "done");
+    det.append(h("summary", null, `Who's coming (${confirmed.length})` + (waitlist.length ? ` · waitlist (${waitlist.length})` : ""), status === "open" && S.loaded.signups && !S.slow ? h("span", { class: "livedot", title: "Updates live while sign-ups are open" }, "Live") : null));
+    det.append(confirmed.length ? h("ol", { class: "names" }, confirmed.map((e, i) => nameRow(e, i, pr.id, status))) : h("p", { class: "empty" }, "No one yet. Be the first."));
+    if (waitlist.length) { det.append(h("div", { class: "subhead" }, "Waitlist")); det.append(h("ol", { class: "names" }, waitlist.map((e, i) => nameRow(e, i, pr.id, status)))); }
+    body.append(det);
+  }
+
+  if (board()) body.append(renderAdmin(pr, status, confirmed));
+
+  const dt = h("div", { class: "datecol" }, h("span", { class: "dow" }, fmtDow.format(pr.start)), h("span", { class: "day" }, pad(pr.d)), h("span", { class: "mon" }, fmtMon.format(pr.start)));
+  return h("article", { class: "fixture" + (status === "cancelled" ? " cancelled" : "") }, dt, body);
+}
+
+const KIT_LABEL = { black: "Black", white: "White", red: "Red", blue: "Blue" };
+function kitCard(kit, header, rows, footer) {
+  return h("section", { class: "kit " + kit },
+    h("header", null, h("span", { class: "shirt", "aria-hidden": "true" }), h("h4", null, KIT_LABEL[kit] || kit), header),
+    h("ol", null, rows), footer || null);
+}
+function nsBox(pr, s, status, confirmed) {
+  const done = status === "done";
+  const cur = attMap(pr.id, confirmed, status), nm = nameOf(s);
+  const cb = h("input", { type: "checkbox", class: "nsbox", id: `tns-${pr.id}-${s}`, disabled: S.busy, title: `Mark ${nm} as a no-show`, "aria-label": `No-show: ${nm}` });
+  cb.checked = cur.get(s) === "ns";
+  cb.onchange = () => {
+    const m = new Map(cur);
+    if (cb.checked) m.set(s, "ns"); else if (done) m.set(s, "in"); else m.delete(s);
+    act(() => recordAttendance(pr.id, m, done), cb.checked ? `${nm} marked as a no-show` : `${nm}'s no-show removed`);
+  };
+  return cb;
+}
+function renderPublished(pub) {
+  const me = mySlug();
+  return h("div", null,
+    h("div", { class: "draftbar", style: "margin-bottom:8px" }, h("div", { class: "subhead", style: "margin:0" }, "Teams")),
+    h("div", { class: "teams" }, (pub.teams || []).map(t => {
+      const ps = [...t.players].sort((x, y) => nameOf(x).localeCompare(nameOf(y)));
+      return kitCard(t.kit, h("span", { class: "ct" }, ps.length + " players"),
+        ps.map(s => h("li", { class: s === me ? "mine" : null }, avatar(s), h("span", { class: "nm", text: nameOf(s), title: nameOf(s) }))));
+    })));
+}
+function publishedShape(draft, confirmedSet) {
+  return (draft.teams || []).map(t => ({ kit: t.kit, players: t.players.filter(s => confirmedSet.has(s)) }));
+}
+async function moveTo(pid, slug, target) {
+  const d = structuredClone(S.drafts[pid]);
+  for (const t of d.teams) t.players = t.players.filter(s => s !== slug);
+  if (target !== "out") d.teams.find(t => t.kit === target)?.players.push(slug);
+  d.editedAt = Date.now();
+  await draftRef(pid).set(d);
+}
+function moveSelect(pr, slug, current, dropped) {
+  const sel = h("select", { class: "mv", id: `mv-${pr.id}-${slug}`, "aria-label": "Move " + nameOf(slug) },
+    current ? null : h("option", { value: "", selected: true }, "Add to…"),
+    S.drafts[pr.id].teams.map(t => h("option", { value: t.kit, selected: t.kit === current }, KIT_LABEL[t.kit])),
+    dropped ? h("option", { value: "out" }, "Remove") : null);
+  sel.onchange = () => { if (sel.value) act(() => moveTo(pr.id, slug, sel.value)); };
+  return sel;
+}
+function renderDraft(pr, draft, pub, confirmed, status) {
+  const conf = new Set(confirmed.map(e => e.slug));
+  const assigned = new Set(draft.teams.flatMap(t => t.players));
+  const unassigned = confirmed.filter(e => !assigned.has(e.slug)).map(e => e.slug);
+  const shape = publishedShape(draft, conf);
+  const isPub = !!pub, upToDate = isPub && JSON.stringify(pub.teams) === JSON.stringify(shape);
+  const sizes = shape.map(t => t.players.length);
+  const avgs = shape.map(t => t.players.reduce((s, x) => s + levelOf(x), 0) / (t.players.length || 1));
+  const wrap = h("div", { class: "draft" });
+
+  const stateText = !isPub ? "Draft · only board members can see these teams" : upToDate ? "Published · members can see these teams" : "Published, with unpublished changes";
+  wrap.append(h("div", { class: "draftbar" + (upToDate ? " live" : "") },
+    h("span", { class: "dstate" }, stateText),
+    h("span", { class: "muted" }, `Avg spread ${(Math.max(...avgs) - Math.min(...avgs)).toFixed(2)}`),
+    h("span", { style: "flex:1" }),
+    isPub ? h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => S.db.collection("teams").doc(pr.id).delete(), "Teams hidden from members") }, "Unpublish") : null,
+    upToDate ? null : h("button", { class: "btn small primary", type: "button", disabled: S.busy || status === "done",
+      onclick: () => act(() => S.db.collection("teams").doc(pr.id).set({ teams: shape, publishedAt: Date.now() }), "Teams published") }, isPub ? "Publish changes" : "Publish teams")));
+
+  const warns = [];
+  if (unassigned.length) warns.push(`${unassigned.length} confirmed player${unassigned.length > 1 ? "s aren't" : " isn't"} on a team yet. Use “Add to…” below.`);
+  const droppedCount = [...assigned].filter(s => !conf.has(s)).length;
+  if (droppedCount) warns.push(`${droppedCount} player${droppedCount > 1 ? "s have" : " has"} dropped out since the draft. They're left off when you publish.`);
+  if (sizes.some(n => n < 6 || n > 10)) warns.push("A team is outside 6–10 players.");
+  warns.forEach(w => wrap.append(h("div", { class: "notice warn" }, w)));
+
+  const me = mySlug();
+  const att = attMap(pr.id, confirmed, status);
+  wrap.append(h("div", { class: "teams wide" }, draft.teams.map((t, i) => {
+    const ps = [...t.players].sort((x, y) => (POS_ORDER[S.info[x]?.pos] ?? 9) - (POS_ORDER[S.info[y]?.pos] ?? 9) || nameOf(x).localeCompare(nameOf(y)));
+    return kitCard(t.kit, h("span", { class: "ct" }, sizes[i] + " players"), [
+      h("li", { class: "brow colhead" }, h("span"), h("span", null, "Player"), h("span", null, "Pos"), h("span", null, "Lvl"), h("span", null, "Team"), h("span", null, "No-show")),
+      ps.map(s => { const dropped = !conf.has(s);
+        return h("li", { class: "brow " + (s === me ? "mine " : "") + (dropped ? "dropped " : "") + (att.get(s) === "ns" ? "isns" : "") },
+          avatar(s),
+          h("span", { class: "nm", text: nameOf(s), title: dropped ? "Dropped out" : nameOf(s) }),
+          h("span", { class: "pos " + posOf(s) }, posOf(s)),
+          h("span", { class: "lvl" }, levelOf(s)),
+          moveSelect(pr, s, t.kit, dropped),
+          dropped ? h("span") : nsBox(pr, s, status, confirmed)); })],
+      h("footer", { class: "kitfoot" }, h("span", null, "Average level"), h("b", null, avgs[i].toFixed(2))));
+  })));
+  if (unassigned.length) wrap.append(h("div", null, h("div", { class: "subhead" }, "Not on a team"),
+    h("ol", { class: "names" }, unassigned.map(s => h("li", null, h("span", { class: "pos " + posOf(s) }, posOf(s)), h("span", { class: "nm", text: nameOf(s) }), h("span", { class: "lvl" }, levelOf(s)), moveSelect(pr, s, null, false))))));
+  return wrap;
+}
+
+function renderAdmin(pr, status, confirmed) {
+  const box = h("div", { class: "admin" });
+  const n = confirmed.length;
+  if (status === "cancelled") {
+    box.append(h("div", { class: "row" }, h("span", { class: "tag" }, "Board"),
+      h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => S.db.collection("practices").doc(pr.id).delete(), "Practice restored") }, "Restore practice")));
+    return box;
+  }
+  if (status !== "done") {
+    const addInp = h("input", { type: "text", list: "roster-names", placeholder: "Add a player", "aria-label": "Add a player to this practice", id: "add-" + pr.id, autocomplete: "off" });
+    const doAdd = () => { const v = addInp.value.trim(); if (!v) return; addInp.value = ""; addInp.blur(); act(() => adminAdd(pr.id, v)); };
+    addInp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); doAdd(); } });
+    const cKey = "cancel:" + pr.id;
+    box.append(h("div", { class: "row" }, h("span", { class: "tag" }, "Board"), addInp,
+      h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: doAdd }, "Add"),
+      h("span", { style: "flex:1" }),
+      S.confirming === cKey
+        ? h("button", { class: "btn small danger", type: "button", onclick: () => { S.confirming = null; act(() => S.db.collection("practices").doc(pr.id).set({ cancelled: true, at: Date.now() }), "Practice cancelled"); } }, "Confirm cancel")
+        : h("button", { class: "btn small", type: "button", onclick: () => { S.confirming = cKey; render(true); } }, "Cancel practice")));
+  }
+  if (status !== "done" && n >= 2) {
+    const tdoc = S.drafts[pr.id]; const ks = validKs(n); const curK = tdoc?.k;
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Number of teams" }, [2, 3, 4].map(k =>
+      h("button", { type: "button", "aria-pressed": curK === k ? "true" : "false", disabled: S.busy || !ks.includes(k) && !(n < 12 && k === 2),
+        title: ks.includes(k) ? null : `${n} players can't make ${k} teams of 6–10`, onclick: () => act(() => generateTeams(pr.id, k), `Drafted ${k} teams`) }, k + " teams")));
+    box.append(h("div", { class: "row" }, h("span", { class: "tag" }, "Teams"), seg,
+      h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => generateTeams(pr.id, curK || ks[0], (Math.random() * 2 ** 32) >>> 0), "Teams reshuffled") }, tdoc ? "Rebalance" : "Draft teams now"),
+      tdoc ? h("span", { class: "muted" }, "Rebalancing replaces any manual moves.") : null,
+      n < 12 ? h("span", { class: "muted" }, "Under 12 players: teams will have fewer than 6.") : null));
+  }
+  if (status === "done" || status === "live") {
+    const rec = S.log[pr.id];
+    const done = status === "done";
+    const cur = attMap(pr.id, confirmed, status);
+    const save = (m, msg) => act(() => recordAttendance(pr.id, m, done), msg);
+    const extra = h("input", { type: "text", list: "roster-names", placeholder: "Add a walk-in", "aria-label": "Add a walk-in", id: "walkin-" + pr.id, autocomplete: "off" });
+    const addWalk = () => { const v = cleanName(extra.value); if (!v) return; const m0 = Object.entries(S.roster).find(([, p]) => p.name.toLowerCase() === v.toLowerCase()); const s = m0 ? m0[0] : "new-" + slugify(v); if (!m0) S.walkNames = { ...(S.walkNames || {}), [s]: v }; extra.value = ""; extra.blur(); const m = new Map(cur); m.set(s, "in"); save(m, `Added ${v} as a walk-in`); };
+    extra.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addWalk(); } });
+    const signed = new Set(confirmed.map(e => e.slug));
+    const pool = new Set([...signed, ...cur.keys()]);
+    const nNs = [...cur.values()].filter(v => v === "ns").length, nIn = [...pool].length - nNs;
+    const onCards = new Set();
+    const dr = S.drafts[pr.id];
+    const cardsShown = !!dr;
+    if (dr) dr.teams.forEach(t => t.players.forEach(s => { if (signed.has(s)) onCards.add(s); }));
+    const rest = [...pool].filter(s => !onCards.has(s));
+    box.append(h("div", { class: "row" }, h("span", { class: "tag" }, "Attendance"),
+      h("span", { class: "muted" }, (done && rec ? "Saved automatically. " : done ? "Recording… " : "Recorded automatically when practice ends. ") + (cardsShown ? "Tick “No-show” next to anyone on the teams above who didn't come." : "Tick anyone who signed up but didn't show.")),
+      h("span", { style: "flex:1" }), h("span", { class: "muted" }, `${nIn} came · ${nNs} no-show`)));
+    if (rest.length) box.append(h("div", { class: "att" }, rest.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map(s => {
+      const nm = S.walkNames?.[s] || nameOf(s);
+      const cb = h("input", { type: "checkbox", id: `ns-${pr.id}-${s}`, disabled: S.busy }); cb.checked = cur.get(s) === "ns";
+      cb.onchange = () => {
+        const m = new Map(cur);
+        if (cb.checked) m.set(s, "ns"); else if (done || !signed.has(s)) m.set(s, "in"); else m.delete(s);
+        save(m, cb.checked ? `${nm} marked as a no-show` : `${nm}'s no-show removed`);
+      };
+      return h("div", { class: "attrow" + (cb.checked ? " isns" : "") },
+        avatar(s), h("span", { class: "nm", text: nm }),
+        signed.has(s) ? null : h("button", { class: "x", type: "button", title: "Remove walk-in", "aria-label": "Remove " + nm, onclick: () => { const m = new Map(cur); m.delete(s); save(m, `Removed ${nm}`); } }, "×"),
+        h("label", { class: "nscheck", for: cb.id }, cb, "No-show"));
+    })));
+    box.append(h("div", { class: "row" }, extra, h("button", { class: "btn small", type: "button", onclick: addWalk, disabled: S.busy }, "Add walk-in")));
+  }
+  return box;
+}
+
+/* Attendance for one practice as slug -> "in" | "ns". */
+function attMap(pid, confirmed, status) {
+  const rec = S.log[pid], m = new Map();
+  if (rec && rec.final !== false) { (rec.attendees || []).forEach(s => m.set(s, "in")); (rec.noShows || []).forEach(s => m.set(s, "ns")); return m; }
+  const ns = new Set(rec?.noShows || []);
+  if (status === "done") confirmed.forEach(e => m.set(e.slug, ns.has(e.slug) ? "ns" : "in"));
+  else confirmed.forEach(e => { if (ns.has(e.slug)) m.set(e.slug, "ns"); });
+  (rec?.attendees || []).forEach(s => m.set(s, "in"));
+  return m;
+}
+async function recordAttendance(pid, draft, final) {
+  const rec = S.log[pid] || {};
+  const prevIn = new Set(rec.attendees || []), prevNs = new Set(rec.noShows || []);
+  const nextIn = new Set([...draft].filter(([, v]) => v === "in").map(([s]) => s));
+  const nextNs = new Set([...draft].filter(([, v]) => v === "ns").map(([s]) => s));
+  const names = {}, info = {}, lvl = {};
+  for (const s of new Set([...prevIn, ...prevNs, ...draft.keys()])) {
+    const dIn = (nextIn.has(s) ? 1 : 0) - (prevIn.has(s) ? 1 : 0);
+    const dNs = (nextNs.has(s) ? 1 : 0) - (prevNs.has(s) ? 1 : 0);
+    if (!dIn && !dNs) continue;
+    if (!S.roster[s]) {
+      if (!nextIn.has(s) && !nextNs.has(s)) continue;
+      names[s] = { name: S.walkNames?.[s] || nameOf(s) };
+      if (!S.info[s]) { info[s] = { pos: "MID", attended: 0, noShows: 0, isNew: true }; if (S.levels[s] == null) lvl[s] = 3; }
+    }
+    const cur = S.info[s] || {};
+    info[s] = { ...(info[s] || {}), attended: Math.max(0, (cur.attended || 0) + dIn), noShows: Math.max(0, (cur.noShows || 0) + dNs) };
+  }
+  if (Object.keys(names).length) await S.db.collection("club").doc("roster").update({ players: names });
+  if (Object.keys(info).length) await setInfo(info);
+  if (Object.keys(lvl).length) await S.db.collection("admin").doc("levels").update({ levels: lvl });
+  await S.db.collection("admin/log/practices").doc(pid).set({ attendees: [...nextIn], noShows: [...nextNs], signedUp: entriesFor(pid).confirmed.length, final: !!final, recordedAt: Date.now() });
+}
+
+/* ---------- attendance log (board only) ---------- */
+function renderLog() {
+  const wrap = h("div", { style: "display:grid;gap:12px" });
+  wrap.append(h("h2", { class: "section", style: "margin:12px 0 0" }, "Attendance log"));
+  const ids = Object.keys(S.log).sort().reverse();
+  const fmtDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  const tAtt = ids.reduce((s, id) => s + (S.log[id].attendees || []).length, 0);
+  const tNs = ids.reduce((s, id) => s + (S.log[id].noShows || []).length, 0);
+  wrap.append(h("p", { class: "muted", style: "margin:0" }, ids.length
+    ? `${ids.length} practices recorded · ${tAtt} attendances · ${tNs} no-shows. Record attendance on each practice card after it ends.`
+    : "No practices recorded yet. After a practice ends, open it under “Recent” on the Practices tab and mark any no-shows."));
+  if (ids.length) wrap.append(h("div", { class: "tablewrap" }, h("table", null,
+    h("thead", null, h("tr", null, h("th", null, "Practice"), h("th", null, "Came"), h("th", null, "No-shows"), h("th", null, "Who didn't show"))),
+    h("tbody", null, ids.map(id => { const r = S.log[id]; const [y, m, d] = id.split("-").map(Number);
+      return h("tr", null, h("td", null, fmtDate.format(new Date(Date.UTC(y, m - 1, d)))), h("td", { class: "n" }, r.final === false ? "Not played yet" : (r.attendees || []).length), h("td", { class: "n" }, (r.noShows || []).length),
+        h("td", { class: "wrapcell", text: (r.noShows || []).map(nameOf).join(", ") || "—" }));
+    })))));
+  return wrap;
+}
+
+function autoTeams() {
+  if (!isBoard() || !S.db || S.busy) return;
+  if (!(S.loaded.signups && S.loaded.teams && S.loaded.drafts && S.loaded.levels && S.loaded.info && S.loaded.roster && S.loaded.practices && S.loaded.log)) return;
+  const now = new Date();
+  for (const pr of practiceList(now)) {
+    const st = statusOf(pr, now);
+    if (st === "done" && (!S.log[pr.id] || S.log[pr.id].final === false) && !S.autoTried.has("att:" + pr.id)) {
+      const { confirmed } = entriesFor(pr.id);
+      S.autoTried.add("att:" + pr.id);
+      if (confirmed.length || S.log[pr.id]) { act(() => recordAttendance(pr.id, attMap(pr.id, confirmed, "done"), true), `Attendance recorded for ${fmtLongDow.format(pr.start)}.`); return; }
+    }
+    if ((st === "closed" || st === "live") && !S.teams[pr.id] && !S.drafts[pr.id] && !S.autoTried.has(pr.id) && entriesFor(pr.id).confirmed.length >= 2) {
+      S.autoTried.add(pr.id);
+      act(() => generateTeams(pr.id), "Sign-ups closed. Draft teams are ready to review and publish.");
+      return;
+    }
+  }
+}
+
+/* ---------- roster (board only) ---------- */
+function renderRoster() {
+  const wrap = h("div", { style: "display:grid;gap:12px" });
+  wrap.append(h("h2", { class: "section", style: "margin:0" }, "Members"));
+  const filter = h("input", { type: "text", id: "roster-filter", placeholder: "Filter by name", "aria-label": "Filter roster", value: S.rosterFilter });
+  filter.addEventListener("input", () => { S.rosterFilter = filter.value; drawRows(); });
+  const nName = h("input", { type: "text", id: "new-name", placeholder: "New player name", "aria-label": "New player name" });
+  const nPos = h("select", { id: "new-pos", "aria-label": "Position" }, ["GK", "DEF", "MID", "FWD"].map(p => h("option", { value: p, selected: p === "MID" }, p)));
+  const nLvl = h("select", { id: "new-lvl", "aria-label": "Level" }, LEVELS.map(l => h("option", { value: l, selected: l === 3 }, l)));
+  const addPlayer = () => {
+    const name = cleanName(nName.value); if (!name) return;
+    const slug = slugify(name);
+    if (S.roster[slug]) { toast(`${name} is already on the roster.`); return; }
+    act(async () => {
+      await S.db.collection("club").doc("roster").update({ players: { [slug]: { name } } });
+      await setInfo({ [slug]: { pos: nPos.value, attended: 0 } });
+      await S.db.collection("admin").doc("levels").update({ levels: { [slug]: +nLvl.value } });
+    }, `Added ${name}`);
+  };
+  wrap.append(h("div", { class: "panel" }, h("div", { class: "toolbar" }, h("span", { class: "tag", style: "font:700 10px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)" }, "Add player"), nName, nPos, nLvl, h("button", { class: "btn small primary", type: "button", onclick: addPlayer }, "Add"))));
+  wrap.append(h("p", { class: "muted", style: "margin:0" }, "Levels (1–5) are visible only to board members and drive team balancing. Practice counts update when attendance is saved."));
+  const tbody = h("tbody");
+  wrap.append(h("div", { class: "toolbar" }, filter, h("span", { class: "muted", id: "roster-count" })));
+  wrap.append(h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Player"), h("th", null, "Position"), h("th", null, "Level"), h("th", null, "Practices"), h("th", null, "No-shows"), h("th", null, "Board"))), tbody)));
+  function drawRows() {
+    const f = S.rosterFilter.toLowerCase();
+    const rows = Object.entries(S.roster).filter(([, p]) => p.name.toLowerCase().includes(f)).sort((a, b) => a[1].name.localeCompare(b[1].name));
+    const cnt = wrap.querySelector("#roster-count"); if (cnt) cnt.textContent = `${rows.length} players`;
+    tbody.replaceChildren(...rows.map(([slug, p]) => {
+      const inf = S.info[slug] || {};
+      const pos = h("select", { "aria-label": "Position for " + p.name, id: "pos-" + slug }, ["GK", "DEF", "MID", "FWD"].map(x => h("option", { value: x, selected: x === inf.pos }, x)));
+      pos.onchange = () => act(() => setInfo({ [slug]: { pos: pos.value } }), "Position saved");
+      const lv = h("select", { "aria-label": "Level for " + p.name, id: "lvl-" + slug }, LEVELS.map(x => h("option", { value: x, selected: x === levelOf(slug) }, x)));
+      lv.onchange = () => act(() => S.db.collection("admin").doc("levels").update({ levels: { [slug]: +lv.value } }), "Level saved");
+      const hasPhoto = !!S.photos[slug];
+      const photoBtns = h("span", { class: "photobtns" },
+        h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, hasPhoto ? "Change photo" : "Add photo"),
+        hasPhoto ? h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => act(() => setPhoto(slug, null), "Photo removed") }, "Remove") : null);
+      return h("tr", null, h("td", null, h("div", { class: "who" }, avatar(slug, "av md"), h("span", { text: p.name }), photoBtns)), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, inf.board ? h("span", { class: "board", text: inf.board }) : null));
+    }));
+  }
+  drawRows();
+  return wrap;
+}
+
+/* ---------- boot ---------- */
+function watch(ref, key, onData) {
+  const t = setTimeout(() => { if (!S.loaded[key]) { S.slow = true; render(); } }, 10000);
+  ref.onSnapshot(snap => {
+    onData(snap);
+    if (!snap.metadata.fromCache) { clearTimeout(t); S.loaded[key] = true; if (Object.keys(S.loaded).length >= 5) S.slow = false; }
+    render();
+  }, e => { clearTimeout(t); console.error(key, e); S.loaded[key] = true; render(); });
+}
+function collMap(snap) { const o = {}; for (const d of snap.docs) o[d.id] = d.data(); return o; }
+
+let adminStarted = false;
+function markAdminLoaded() { S.loaded.levels = true; S.loaded.info = true; S.loaded.drafts = true; S.loaded.log = true; }
+function startAdmin() {
+  if (adminStarted) return; adminStarted = true;
+  const db = S.db;
+  watch(db.collection("admin").doc("levels"), "levels", s => { S.levelsExists = s.exists; S.levels = s.data()?.levels || {}; });
+  watch(db.collection("admin").doc("players"), "info", s => { S.infoExists = s.exists; S.info = s.data()?.players || {}; });
+  watch(db.collection("admin/drafts/teams"), "drafts", s => { S.drafts = collMap(s); });
+  watch(db.collection("admin/log/practices"), "log", s => { S.log = collMap(s); });
+}
+function startListeners() {
+  const db = S.db;
+  watch(db.collection("club").doc("roster"), "roster", s => { S.rosterExists = s.exists; S.roster = s.data()?.players || {}; });
+  watch(db.collection("signups"), "signups", s => { S.signups = collMap(s); });
+  watch(db.collection("teams"), "teams", s => { S.teams = collMap(s); });
+  watch(db.collection("practices"), "practices", s => { const m = collMap(s); S.cancelled = {}; for (const [k, v] of Object.entries(m)) if (v.cancelled) S.cancelled[k] = true; });
+  watch(db.collection("photos"), "photos", s => { S.photos = collMap(s); });
+  // Board check: config/board is readable only by people on it, so a permission error simply means "member".
+  db.collection("config").doc("board").onSnapshot(s => {
+    const emails = (s.data()?.emails || []).map(x => String(x).trim().toLowerCase());
+    S.admin = emails.includes((S.authUser?.email || "").toLowerCase());
+    if (S.admin) startAdmin(); else markAdminLoaded();
+    render();
+  }, () => { S.admin = false; markAdminLoaded(); render(); });
+}
+
+render(true);
+if (String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")) {
+  S.setupNeeded = true; render(true);
+} else {
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    const fs = initializeFirestore(app, { ignoreUndefinedProperties: true });
+    auth = getAuth(app);
+    S.db = wrapDb(fs);
+    onAuthStateChanged(auth, u => {
+      S.ready = true;
+      if (!u) { S.authUser = null; S.uid = null; render(true); return; }
+      const first = !S.uid;
+      S.authUser = u; S.uid = u.uid;
+      if (first) startListeners();
+      render(true);
+    });
+  } catch (e) { console.error(e); S.noDb = true; S.ready = true; render(true); }
+}
+setInterval(() => render(), 15000);
+</script>
+</body>
+</html>

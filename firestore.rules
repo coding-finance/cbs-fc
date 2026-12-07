@@ -1,0 +1,52 @@
+rules_version = '2';
+// CBS FC Practice Sign-ups — Firestore security rules.
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+//
+// Who can do what:
+//   - Not signed in:   nothing.
+//   - Signed-in member: read the roster, sign-ups, published teams, cancellations and photos;
+//                       write only their own sign-up record (signups/<their uid>).
+//   - Board member:     everything, including levels, positions, draft teams and attendance.
+// The board is the list of Google emails in the document config/board  { emails: ["you@gsb.columbia.edu", ...] }.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function boardDoc() {
+      return /databases/$(database)/documents/config/board;
+    }
+    function isBoard() {
+      return signedIn()
+        && exists(boardDoc())
+        && request.auth.token.email.lower() in get(boardDoc()).data.emails;
+    }
+
+    // Board list: only board members can see or change it.
+    match /config/board {
+      allow read, write: if isBoard();
+    }
+
+    // Roster names, published teams, cancelled practices, player photos.
+    match /club/{id}      { allow read: if signedIn(); allow write: if isBoard(); }
+    match /teams/{id}     { allow read: if signedIn(); allow write: if isBoard(); }
+    match /practices/{id} { allow read: if signedIn(); allow write: if isBoard(); }
+    match /photos/{id}    { allow read: if signedIn(); allow write: if isBoard(); }
+
+    // Each person's sign-ups. Members may only write their own record, and only small, sane ones.
+    match /signups/{uid} {
+      allow read: if signedIn();
+      allow write: if isBoard();
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['player', 'name', 'isNew', 'practices', 'waitlisted', 'avatar'])
+        && (!('practices' in request.resource.data) || request.resource.data.practices.size() <= 20);
+    }
+
+    // Levels, positions, no-show counts, draft teams, attendance log: board only.
+    match /admin/{rest=**} {
+      allow read, write: if isBoard();
+    }
+  }
+}
