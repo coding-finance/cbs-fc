@@ -976,19 +976,23 @@ function renderRoster() {
   wrap.append(h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Player"), h("th", null, "Position"), h("th", null, "Level"), h("th", null, "Practices"), h("th", null, "No-shows"), h("th", null, "Board"))), tbody)));
   function drawRows() {
     const f = S.rosterFilter.toLowerCase();
-    const rows = Object.entries(S.roster).filter(([, p]) => p.name.toLowerCase().includes(f)).sort((a, b) => a[1].name.localeCompare(b[1].name));
-    const cnt = wrap.querySelector("#roster-count"); if (cnt) cnt.textContent = `${rows.length} players`;
+    // Roster members, plus anyone who signed up as a new player and isn't on the roster yet (tagged "New").
+    const people = { ...S.roster };
+    for (const d of Object.values(S.signups)) if (d.player && d.name && !people[d.player]) people[d.player] = { name: d.name, pending: true };
+    const rows = Object.entries(people).filter(([, p]) => p.name.toLowerCase().includes(f)).sort((a, b) => a[1].name.localeCompare(b[1].name));
+    const cnt = wrap.querySelector("#roster-count"); if (cnt) { const np = rows.filter(([, p]) => p.pending).length; cnt.textContent = `${rows.length} players` + (np ? ` · ${np} new (set a position or level to add to the roster)` : ""); }
     tbody.replaceChildren(...rows.map(([slug, p]) => {
       const inf = S.info[slug] || {};
       const pos = h("select", { "aria-label": "Position for " + p.name, id: "pos-" + slug }, ["GK", "DEF", "MID", "FWD"].map(x => h("option", { value: x, selected: x === inf.pos }, x)));
-      pos.onchange = () => act(() => setInfo({ [slug]: { pos: pos.value } }), "Position saved");
+      const toRoster = () => p.pending ? S.db.collection("club").doc("roster").update({ players: { [slug]: { name: p.name } } }) : null;
+      pos.onchange = () => act(async () => { await toRoster(); await setInfo({ [slug]: { pos: pos.value } }); }, p.pending ? `${p.name} added to the roster` : "Position saved");
       const lv = h("select", { "aria-label": "Level for " + p.name, id: "lvl-" + slug }, LEVELS.map(x => h("option", { value: x, selected: x === levelOf(slug) }, x)));
-      lv.onchange = () => act(() => S.db.collection("admin").doc("levels").update({ levels: { [slug]: +lv.value } }), "Level saved");
+      lv.onchange = () => act(async () => { await toRoster(); await S.db.collection("admin").doc("levels").update({ levels: { [slug]: +lv.value } }); }, p.pending ? `${p.name} added to the roster` : "Level saved");
       const hasPhoto = !!S.photos[slug];
       const photoBtns = h("span", { class: "photobtns" },
         h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, hasPhoto ? "Change photo" : "Add photo"),
         hasPhoto ? h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => act(() => setPhoto(slug, null), "Photo removed") }, "Remove") : null);
-      return h("tr", null, h("td", null, h("div", { class: "who" }, avatar(slug, "av md"), h("span", { text: p.name }), photoBtns)), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, inf.board ? h("span", { class: "board", text: inf.board }) : null));
+      return h("tr", null, h("td", null, h("div", { class: "who" }, avatar(slug, "av md"), h("span", { text: p.name }), p.pending ? h("span", { class: "board", title: "Signed up as a new player. Set a position or level to add them to the roster." }, "New") : null, photoBtns)), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, inf.board ? h("span", { class: "board", text: inf.board }) : null));
     }));
   }
   drawRows();
