@@ -5,7 +5,7 @@ rules_version = '2';
 // Who can do what:
 //   - Not signed in:   nothing.
 //   - Signed-in member: read the roster, sign-ups, published teams, cancellations and photos;
-//                       write only their own sign-up record (signups/<their uid>).
+//                       write only their own sign-up record (signups/<their uid>), linked once to one member name.
 //   - Board member:     everything, including levels, positions, draft teams and attendance.
 // The board is the list of Google emails in the document config/board  { emails: ["you@gsb.columbia.edu", ...] }.
 service cloud.firestore {
@@ -34,14 +34,33 @@ service cloud.firestore {
     match /practices/{id} { allow read: if signedIn(); allow write: if isBoard(); }
     match /photos/{id}    { allow read: if signedIn(); allow write: if isBoard(); }
 
-    // Each person's sign-ups. Members may only write their own record, and only small, sane ones.
+    // Name claims: claims/<player> = { uid }. One Google account per member name, created together with the
+    // sign-up record. Members can create a claim only for the name on their own record; only the board can unlink.
+    match /claims/{slug} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && getAfter(/databases/$(database)/documents/signups/$(request.auth.uid)).data.player == slug;
+      allow update, delete: if isBoard();
+    }
+
+    // Each person's sign-ups, keyed by their Google account. Members may only write their own record.
+    // The member name ("player") must be claimed by this account, and once set it can't be changed by the member.
     match /signups/{uid} {
+      function ownClaim() {
+        return request.resource.data.player is string
+          && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.player)).data.uid == request.auth.uid;
+      }
+      function shapeOk() {
+        return request.resource.data.keys().hasOnly(['player', 'name', 'isNew', 'practices', 'waitlisted', 'avatar'])
+          && (!('practices' in request.resource.data) || request.resource.data.practices.size() <= 20);
+      }
       allow read: if signedIn();
       allow write: if isBoard();
-      allow create, update: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['player', 'name', 'isNew', 'practices', 'waitlisted', 'avatar'])
-        && (!('practices' in request.resource.data) || request.resource.data.practices.size() <= 20);
+      allow create: if signedIn() && request.auth.uid == uid && shapeOk() && ownClaim();
+      allow update: if signedIn() && request.auth.uid == uid && shapeOk() && ownClaim()
+        && (!('player' in resource.data) || request.resource.data.player == resource.data.player);
     }
 
     // Levels, positions, no-show counts, draft teams, attendance log: board only.

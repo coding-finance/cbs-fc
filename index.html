@@ -245,7 +245,7 @@ const FIREBASE_CONFIG = {
 };
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const CAP = 40, TZ = "America/New_York";
@@ -259,7 +259,7 @@ const S = {
   roster: {}, rosterExists: null, levels: {}, levelsExists: null, info: {}, infoExists: null, preview: false,
   signups: {}, teams: {}, drafts: {}, cancelled: {}, log: {}, photos: {},
   loaded: {}, slow: false, tab: "practices", busy: false,
-  confirming: null, autoTried: new Set(), err: null, rosterFilter: ""
+  confirming: null, autoTried: new Set(), err: null, rosterFilter: "", claims: {}, fs: null
 };
 
 /* ---------- Firestore adapter (keeps the app's original collection().doc() style) ----------
@@ -384,8 +384,63 @@ function entriesFor(pid) {
 function myDoc() { return S.uid ? S.signups[S.uid] : null; }
 function mySlug() { return myDoc()?.player || null; }
 function claimedBy(slug) {
+  const c = S.claims[slug]; if (c?.uid && c.uid !== S.uid) return c.uid;
   for (const [k, d] of Object.entries(S.signups)) if (d.player === slug && !d.manual && k !== S.uid) return k;
   return null;
+}
+/* ---------- duplicate-name check ---------- */
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m || !n) return m + n;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+/* 2 = same name, 1 = looks like the same person ("Emanuelle S" / "Emanuelle Sedita", "Jon Smith" / "John Smith"), 0 = different */
+function nameSimilarity(a, b) {
+  const x = slugify(a).split("-").filter(Boolean), y = slugify(b).split("-").filter(Boolean);
+  if (!x.length || !y.length) return 0;
+  if (x.join(" ") === y.join(" ")) return 2;
+  if (lev(x.join(" "), y.join(" ")) <= 2) return 1;
+  if (x.length > 1 && y.length > 1) {
+    const xf = x[0], xl = x[x.length - 1], yf = y[0], yl = y[y.length - 1];
+    if (xf === yf && (xl.startsWith(yl) || yl.startsWith(xl))) return 1;
+    if (xl === yl && (xf.startsWith(yf) || yf.startsWith(xf))) return 1;
+  }
+  return 0;
+}
+/* Everyone known: roster members plus self-registered new players. */
+function knownPeople() {
+  const out = new Map();
+  for (const [slug, p] of Object.entries(S.roster)) out.set(slug, p.name);
+  for (const d of Object.values(S.signups)) if (d.player && d.name && !out.has(d.player)) out.set(d.player, d.name);
+  return out;
+}
+/* Link this Google account to a member name: the claim and the sign-up record are written together, so the
+   database rules can check that each name has one account and each account one name. */
+async function linkMe(slug, name, isNew) {
+  const old = mySlug();
+  const cur = S.signups[S.uid] ? structuredClone(S.signups[S.uid]) : { practices: {} };
+  cur.practices = cur.practices || {};
+  cur.player = slug;
+  if (name) cur.name = name; else delete cur.name;
+  if (isNew) cur.isNew = true; else delete cur.isNew;
+  if (S.authUser?.photoURL) cur.avatar = S.authUser.photoURL;
+  const b = writeBatch(S.fs);
+  if (old && old !== slug && S.claims[old]?.uid === S.uid) b.delete(doc(S.fs, "claims", old)); // board members only (rules)
+  if (S.claims[slug]?.uid !== S.uid) b.set(doc(S.fs, "claims", slug), { uid: S.uid, at: Date.now() });
+  b.set(doc(S.fs, "signups", S.uid), cur);
+  await b.commit();
+}
+async function unlink(slug) {
+  const uid = S.claims[slug]?.uid || uidFor(slug);
+  const b = writeBatch(S.fs);
+  b.delete(doc(S.fs, "claims", slug));
+  if (uid && S.signups[uid]) { const d = structuredClone(S.signups[uid]); delete d.player; b.set(doc(S.fs, "signups", uid), d); }
+  await b.commit();
 }
 
 async function writeSignup(key, mutate) {
@@ -527,7 +582,15 @@ function render(force) {
   const dl = document.getElementById("roster-names");
   const names = Object.values(S.roster).map(p => p.name).sort((a, b) => a.localeCompare(b));
   if (dl.childElementCount !== names.length) dl.replaceChildren(...names.map(n => h("option", { value: n })));
+  autoClaim();
   autoTeams();
+}
+/* Accounts linked before claims existed get their claim created once (only if the name is still free). */
+function autoClaim() {
+  const slug = mySlug();
+  if (!slug || !S.loaded.claims || !S.loaded.signups || S.claims[slug] || S.autoTried.has("claim") || S.busy) return;
+  S.autoTried.add("claim");
+  S.db.collection("claims").doc(slug).set({ uid: S.uid, at: Date.now() }).catch(e => console.warn("claim", e));
 }
 document.getElementById("app").addEventListener("focusout", () => { if (pending) setTimeout(() => render(), 250); });
 document.getElementById("photo-input").addEventListener("change", e => {
@@ -584,26 +647,50 @@ function renderMe() {
     box.append(h("div", { class: "me" },
       h("span", { class: "label" }, "Signing up as"), h("strong", { text: nameOf(slug) }),
       !S.roster[slug] ? h("span", { class: "muted" }, "new player") : null,
-      h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = true; render(true); } }, "Not you?"),
+      h("span", { class: "muted", title: S.authUser?.email || "" }, "· linked to your Google account"),
+      isBoard()
+        ? h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = true; render(true); } }, "Change")
+        : h("span", { class: "muted" }, "Wrong name? Ask a board member."),
       h("span", { style: "flex:1" }), signOutBtn));
     return;
   }
   const inp = h("input", { type: "text", id: "me-name", list: "roster-names", placeholder: "Start typing your name", autocomplete: "off", "aria-label": "Your name" });
   const err = h("div", { class: "notice err", hidden: true });
-  const claim = (asNew) => {
+  const showErr = (...kids) => { err.hidden = false; err.replaceChildren(...kids); };
+  const takenMsg = s => `${nameOf(s)} is already linked to another Google account. If that's you, sign in with that account instead, or ask a board member to unlink it.`;
+  const doLink = (slug, name, isNew) => {
+    if (claimedBy(slug)) { showErr(takenMsg(slug)); return; }
+    S.editingMe = false;
+    act(() => linkMe(slug, name, isNew), `Linked to ${name || nameOf(slug)}. You can sign up below.`);
+  };
+  const claim = (asNew, confirmedNew) => {
     const raw = cleanName(inp.value); if (!raw) { inp.focus(); return; }
-    const match = Object.entries(S.roster).find(([, p]) => p.name.toLowerCase() === raw.toLowerCase());
-    let slug, name = null, isNew = false;
-    if (match) slug = match[0];
-    else if (asNew) { slug = "new-" + slugify(raw); name = raw; isNew = true; }
-    else {
-      err.hidden = false; err.replaceChildren("We couldn't find “", raw, "” on the roster. Pick your name from the list, or ",
+    const people = knownPeople();
+    const exact = Object.entries(S.roster).find(([, p]) => slugify(p.name) === slugify(raw));
+    if (exact) return doLink(exact[0], null, false);
+    if (!asNew) {
+      showErr("We couldn't find “", raw, "” on the roster. Pick your name from the list, or ",
         h("button", { class: "btn link", type: "button", onclick: () => claim(true) }, "add yourself as a new player"), ".");
       return;
     }
-    if (claimedBy(slug)) { err.hidden = false; err.textContent = `${nameOf(slug)} is already linked to another account. Ask a board member if that's a mistake.`; return; }
-    S.editingMe = false;
-    act(() => writeSignup(S.uid, d => { d.player = slug; if (name) d.name = name; else delete d.name; if (isNew) d.isNew = true; else delete d.isNew; }), "Saved. You can sign up below.");
+    // New player: block exact duplicates of anyone already known, and ask about look-alikes.
+    const same = [...people].find(([, n]) => nameSimilarity(n, raw) === 2);
+    if (same) { if (claimedBy(same[0])) showErr(takenMsg(same[0])); else doLink(same[0], S.roster[same[0]] ? null : same[1], !S.roster[same[0]]); return; }
+    if (!confirmedNew) {
+      const close = [...people].filter(([, n]) => nameSimilarity(n, raw) === 1);
+      if (close.length) {
+        showErr(h("b", null, "Is one of these you? "), "We found similar names already in the club:", h("br"),
+          ...close.flatMap(([s, n]) => [
+            h("span", { style: "margin-right:8px" }, n),
+            claimedBy(s) ? h("span", { class: "muted", style: "margin-right:14px" }, "(linked to another account)")
+              : h("button", { class: "btn small", type: "button", style: "margin-right:14px", onclick: () => doLink(s, S.roster[s] ? null : n, !S.roster[s]) }, "That's me")]),
+          h("br"), h("button", { class: "btn link", type: "button", onclick: () => claim(true, true) }, `No, I'm a different person. Add “${raw}”`));
+        return;
+      }
+    }
+    let slug = "new-" + slugify(raw);
+    for (let i = 2; claimedBy(slug) || (people.has(slug) && people.get(slug) !== raw); i++) slug = "new-" + slugify(raw) + "-" + i;
+    doLink(slug, raw, true);
   };
   inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); claim(false); } });
   box.append(h("div", { class: "me" },
@@ -951,6 +1038,15 @@ function autoTeams() {
 }
 
 /* ---------- roster (board only) ---------- */
+function accountCell(slug, name) {
+  const linked = !!(S.claims[slug]?.uid || uidFor(slug));
+  if (!linked) return h("span", { class: "muted" }, "Not linked");
+  const cKey = "unlink:" + slug;
+  return h("span", null, h("span", { class: "board" }, "Linked"), " ",
+    S.confirming === cKey
+      ? h("button", { class: "btn link", type: "button", style: "color:var(--danger)", disabled: S.busy, onclick: () => { S.confirming = null; act(() => unlink(slug), `${name} unlinked. They can pick their name again next time they sign in.`); } }, "Confirm unlink")
+      : h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.confirming = cKey; render(true); } }, "Unlink"));
+}
 function renderRoster() {
   const wrap = h("div", { style: "display:grid;gap:12px" });
   wrap.append(h("h2", { class: "section", style: "margin:0" }, "Members"));
@@ -973,7 +1069,7 @@ function renderRoster() {
   wrap.append(h("p", { class: "muted", style: "margin:0" }, "Levels (1–5) are visible only to board members and drive team balancing. Practice counts update when attendance is saved."));
   const tbody = h("tbody");
   wrap.append(h("div", { class: "toolbar" }, filter, h("span", { class: "muted", id: "roster-count" })));
-  wrap.append(h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Player"), h("th", null, "Position"), h("th", null, "Level"), h("th", null, "Practices"), h("th", null, "No-shows"), h("th", null, "Board"))), tbody)));
+  wrap.append(h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Player"), h("th", null, "Position"), h("th", null, "Level"), h("th", null, "Practices"), h("th", null, "No-shows"), h("th", null, "Google account"))), tbody)));
   function drawRows() {
     const f = S.rosterFilter.toLowerCase();
     // Roster members, plus anyone who signed up as a new player and isn't on the roster yet (tagged "New").
@@ -992,7 +1088,7 @@ function renderRoster() {
       const photoBtns = h("span", { class: "photobtns" },
         h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, hasPhoto ? "Change photo" : "Add photo"),
         hasPhoto ? h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => act(() => setPhoto(slug, null), "Photo removed") }, "Remove") : null);
-      return h("tr", null, h("td", null, h("div", { class: "who" }, avatar(slug, "av md"), h("span", { text: p.name }), p.pending ? h("span", { class: "board", title: "Signed up as a new player. Set a position or level to add them to the roster." }, "New") : null, photoBtns)), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, inf.board ? h("span", { class: "board", text: inf.board }) : null));
+      return h("tr", null, h("td", null, h("div", { class: "who" }, avatar(slug, "av md"), h("span", { text: p.name }), p.pending ? h("span", { class: "board", title: "Signed up as a new player. Set a position or level to add them to the roster." }, "New") : null, photoBtns)), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, accountCell(slug, p.name)));
     }));
   }
   drawRows();
@@ -1027,6 +1123,7 @@ function startListeners() {
   watch(db.collection("teams"), "teams", s => { S.teams = collMap(s); });
   watch(db.collection("practices"), "practices", s => { const m = collMap(s); S.cancelled = {}; for (const [k, v] of Object.entries(m)) if (v.cancelled) S.cancelled[k] = true; });
   watch(db.collection("photos"), "photos", s => { S.photos = collMap(s); });
+  watch(db.collection("claims"), "claims", s => { S.claims = collMap(s); });
   // Board check: config/board is readable only by people on it, so a permission error simply means "member".
   db.collection("config").doc("board").onSnapshot(s => {
     const emails = (s.data()?.emails || []).map(x => String(x).trim().toLowerCase());
@@ -1044,7 +1141,7 @@ if (String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")) {
     const app = initializeApp(FIREBASE_CONFIG);
     const fs = initializeFirestore(app, { ignoreUndefinedProperties: true });
     auth = getAuth(app);
-    S.db = wrapDb(fs);
+    S.db = wrapDb(fs); S.fs = fs;
     onAuthStateChanged(auth, u => {
       S.ready = true;
       if (!u) { S.authUser = null; S.uid = null; render(true); return; }
