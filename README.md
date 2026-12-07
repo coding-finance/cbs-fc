@@ -32,15 +32,16 @@ This is a single page (`index.html`) that runs on **Firebase** (free Spark plan)
 In **Firebase → Authentication → Settings → Authorized domains → Add domain**, enter your site's domain (e.g. `cbs-fc.vercel.app` or `yourname.github.io`). Without this step, the Google sign-in pop-up fails.
 
 ## 6. First run
-Open the site, sign in with the Google account you put on the board list, and pick your name ("add yourself as a new player"). The **Board view** banner and **Members** tab will appear. Add the roster on the Members tab, then share the link with the club.
+Open the site, sign in with the Google account you put on the board list, pick your name ("add yourself as a new player") and upload a profile photo. The **Board view** banner and **Members** tab will appear. Add the roster on the Members tab, then share the link with the club.
 
 ---
 
-### Differences from the claude.ai version
-- **Sign-in:** members use any Google account (e.g. their Columbia account), so no Claude account is needed.
-- **Board members:** defined by the email list in `config/board`, not by edit access to an artifact.
-- **Photos:** stored as small 128 px images inside the database, so no paid Storage bucket is needed. A member's own Google profile photo shows automatically if the board hasn't uploaded one.
-- **Data:** nothing is copied from the claude.ai version, which only had your own test sign-up in it.
+### How it works
+- **Sign-in:** members must use a Columbia Google account (an email ending in `columbia.edu`, e.g. `@columbia.edu` or `@gsb.columbia.edu`). Board members (listed in `config/board`) can use any Google account.
+- **One account, one name:** the first time someone signs in, they pick their name and it's linked to that Google account for good (a record in `claims`). Nobody else can claim that name, and members can't switch names. Board members can unlink an account on the Members tab.
+- **Duplicate check:** new players whose name looks like an existing member's get asked "Is one of these you?" first.
+- **Profile photo required:** everyone uploads their own photo before they can sign up for practice. Photos are stored as small 128 px images in the `photos` collection, so no paid Storage bucket is needed.
+- **Leaderboard:** every member can see practices attended (kept in `club/stats`). No-show counts, levels and positions stay board-only.
 
 ### Free-plan limits (as of Firebase's Spark plan)
 Roughly 50,000 reads and 20,000 writes per day, which is far more than 3 practices a week with about 60 members will use. If you hit a limit, the page says so, and the counters reset daily.

@@ -215,6 +215,7 @@ select.mv { padding: 2px 4px; font-size: 11.5px; border-radius: 5px; max-width: 
     </div>
     <nav class="tabs" id="tabs" hidden>
       <button type="button" id="tab-practices" aria-selected="true">Practices</button>
+      <button type="button" id="tab-leaders" aria-selected="false">Leaderboard</button>
       <button type="button" id="tab-roster" aria-selected="false">Members</button>
     </nav>
   </header>
@@ -257,7 +258,7 @@ const LEVELS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 const S = {
   db: null, authUser: null, uid: null, admin: false, ready: false, noDb: false, setupNeeded: false,
   roster: {}, rosterExists: null, levels: {}, levelsExists: null, info: {}, infoExists: null, preview: false,
-  signups: {}, teams: {}, drafts: {}, cancelled: {}, log: {}, photos: {},
+  signups: {}, teams: {}, drafts: {}, cancelled: {}, log: {}, photos: {}, stats: {},
   loaded: {}, slow: false, tab: "practices", busy: false,
   confirming: null, autoTried: new Set(), err: null, rosterFilter: "", claims: {}, fs: null
 };
@@ -344,14 +345,9 @@ function avatar(slug, cls = "av") {
     img.onerror = () => img.replaceWith(initialsAv(slug, cls));
     return img;
   }
-  const uid = uidFor(slug), g = uid ? S.signups[uid]?.avatar : null;
-  if (typeof g === "string" && g.startsWith("https://")) {
-    const img = h("img", { class: cls, src: g, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
-    img.onerror = () => img.replaceWith(initialsAv(slug, cls));
-    return img;
-  }
   return initialsAv(slug, cls);
 }
+function hasPhoto(slug) { if (!S.loaded.photos) return true; const d = S.photos[slug]?.data; return typeof d === "string" && d.startsWith("data:image/"); }
 /* Photos are stored as small (128px) JPEG data URLs, one Firestore document each, so no paid Storage bucket is needed. */
 async function shrinkImage(file) {
   const bmp = await createImageBitmap(file), size = 128;
@@ -428,7 +424,7 @@ async function linkMe(slug, name, isNew) {
   cur.player = slug;
   if (name) cur.name = name; else delete cur.name;
   if (isNew) cur.isNew = true; else delete cur.isNew;
-  if (S.authUser?.photoURL) cur.avatar = S.authUser.photoURL;
+  delete cur.avatar;
   const b = writeBatch(S.fs);
   if (old && old !== slug && S.claims[old]?.uid === S.uid) b.delete(doc(S.fs, "claims", old)); // board members only (rules)
   if (S.claims[slug]?.uid !== S.uid) b.set(doc(S.fs, "claims", slug), { uid: S.uid, at: Date.now() });
@@ -447,7 +443,7 @@ async function writeSignup(key, mutate) {
   const cur = S.signups[key] ? structuredClone(S.signups[key]) : { practices: {} };
   cur.practices = cur.practices || {};
   mutate(cur);
-  if (key === S.uid) { if (S.authUser?.photoURL) cur.avatar = S.authUser.photoURL; else delete cur.avatar; }
+  delete cur.avatar;
   const cutoff = practiceList(new Date(Date.now() - 30 * 864e5))[0]?.id || "";
   for (const k of Object.keys(cur.practices)) if (k < cutoff) delete cur.practices[k];
   await S.db.collection("signups").doc(key).set(cur);
@@ -553,8 +549,14 @@ async function act(fn, okMsg) {
 
 /* ---------- sign-in ---------- */
 let auth = null;
+/* Members must use a Columbia Google account (@columbia.edu or any @….columbia.edu, e.g. @gsb.columbia.edu).
+   Board members (config/board) may use any account. The Firestore rules enforce the same thing. */
+function columbiaEmail(e) { return /@([a-z0-9-]+\.)*columbia\.edu$/i.test(e || ""); }
+function allowedHere() { return columbiaEmail(S.authUser?.email) || S.admin; }
 async function doSignIn() {
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try { await signInWithPopup(auth, provider); }
   catch (e) {
     console.error(e);
     if (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/cancelled-popup-request") return;
@@ -571,12 +573,17 @@ function render(force) {
   if (!force && a && (a.tagName === "INPUT" && a.type !== "checkbox" || a.tagName === "SELECT") && document.getElementById("app").contains(a)) { pending = true; return; }
   pending = false;
   renderMe(); renderNotices();
-  document.getElementById("tabs").hidden = !board();
+  const ok = S.uid && allowedHere();
+  document.getElementById("tabs").hidden = !ok;
+  document.getElementById("tab-roster").hidden = !board();
+  if (S.tab === "roster" && !board()) S.tab = "practices";
   document.getElementById("tab-practices").setAttribute("aria-selected", S.tab === "practices");
+  document.getElementById("tab-leaders").setAttribute("aria-selected", S.tab === "leaders");
   document.getElementById("tab-roster").setAttribute("aria-selected", S.tab === "roster");
   const main = document.getElementById("main"); main.replaceChildren();
-  if (S.uid) {
-    if (S.tab === "roster" && board()) main.append(renderRoster(), renderLog());
+  if (ok) {
+    if (S.tab === "roster") main.append(renderRoster(), renderLog());
+    else if (S.tab === "leaders") main.append(renderLeaderboard());
     else main.append(...renderPractices());
   }
   const dl = document.getElementById("roster-names");
@@ -584,6 +591,7 @@ function render(force) {
   if (dl.childElementCount !== names.length) dl.replaceChildren(...names.map(n => h("option", { value: n })));
   autoClaim();
   autoTeams();
+  autoSyncStats();
 }
 /* Accounts linked before claims existed get their claim created once (only if the name is still free). */
 function autoClaim() {
@@ -599,6 +607,7 @@ document.getElementById("photo-input").addEventListener("change", e => {
 });
 document.getElementById("tab-practices").onclick = () => { S.tab = "practices"; render(true); };
 document.getElementById("tab-roster").onclick = () => { S.tab = "roster"; render(true); };
+document.getElementById("tab-leaders").onclick = () => { S.tab = "leaders"; render(true); };
 function renderNotices() {
   const box = document.getElementById("notices"); box.replaceChildren();
   if (S.setupNeeded) {
@@ -642,12 +651,33 @@ function renderMe() {
     return;
   }
   const signOutBtn = h("button", { class: "btn link", type: "button", onclick: doSignOut }, "Sign out");
+  if (!allowedHere()) {
+    if (!S.loaded.board) { box.append(h("div", { class: "empty" }, "Checking access…")); return; }
+    box.append(h("div", { class: "me" },
+      h("span", null, h("b", null, "Use your Columbia account. "), `You're signed in as ${S.authUser?.email || "a non-Columbia account"}. CBS FC sign-ups need a Google account ending in @columbia.edu or @gsb.columbia.edu.`),
+      h("span", { style: "flex:1" }),
+      h("button", { class: "btn primary", type: "button", onclick: async () => { await signOut(auth); doSignIn(); } }, "Switch account")));
+    return;
+  }
   const slug = mySlug();
+  if (slug && !S.editingMe && !hasPhoto(slug)) {
+    // Required: everyone uploads their own photo before they can sign up (Google profile pictures aren't used).
+    box.append(h("div", { class: "me" },
+      initialsAv(slug, "av md"),
+      h("span", null, h("b", null, `Welcome, ${nameOf(slug)}! One more step: add a profile photo. `),
+        "It's required to sign up for practice, so the board and your teammates know who's who. Use a clear photo of your face."),
+      h("span", { style: "flex:1" }),
+      h("button", { class: "btn primary", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, "Upload photo"),
+      signOutBtn));
+    return;
+  }
   if (slug && !S.editingMe) {
     box.append(h("div", { class: "me" },
       h("span", { class: "label" }, "Signing up as"), h("strong", { text: nameOf(slug) }),
       !S.roster[slug] ? h("span", { class: "muted" }, "new player") : null,
+      avatar(slug, "av md"),
       h("span", { class: "muted", title: S.authUser?.email || "" }, "· linked to your Google account"),
+      h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, "Change photo"),
       isBoard()
         ? h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = true; render(true); } }, "Change")
         : h("span", { class: "muted" }, "Wrong name? Ask a board member."),
@@ -719,6 +749,7 @@ function nameRow(e, i, pid, status) {
   return h("li", { class: mine ? "mine" : null },
     h("span", { class: "num" }, i + 1),
     board() ? h("span", { class: "pos " + posOf(e.slug) }, posOf(e.slug)) : null,
+    avatar(e.slug),
     h("span", { class: "nm", text: nameOf(e.slug), title: nameOf(e.slug) }),
     board() ? h("span", { class: "lvl" }, levelOf(e.slug)) : null,
     board() && S.info[e.slug]?.noShows ? h("span", { class: "ns", title: `${S.info[e.slug].noShows} no-show(s)` }, "NS " + S.info[e.slug].noShows) : null,
@@ -773,6 +804,8 @@ function renderFixture(pr, now) {
         line = onWait ? `You're #${myIdx - CAP + 1} on the waitlist` : "You're in";
         sub = onWait ? "You'll move up automatically if someone drops out." : (status === "open" ? "Can't make it? Drop out so someone on the waitlist gets your spot." : "Teams are set. If you can't make it, still drop out so the board can rebalance.");
         if (status !== "live") btn = h("button", { class: "btn danger", type: "button", disabled: S.busy, onclick: () => act(() => writeSignup(S.uid, d => { delete d.practices[pr.id]; if (d.waitlisted) delete d.waitlisted[pr.id]; }), onWait ? "Left the waitlist" : "You've dropped out") }, onWait ? "Leave waitlist" : "Drop out");
+      } else if (status === "open" && !hasPhoto(me)) {
+        line = "Add your profile photo to sign up"; sub = "Upload it in the bar at the top of the page.";
       } else if (status === "open") {
         const full = confirmed.length >= CAP;
         line = full ? "Practice is full" : "You're not signed up";
@@ -993,7 +1026,11 @@ async function recordAttendance(pid, draft, final) {
     info[s] = { ...(info[s] || {}), attended: Math.max(0, (cur.attended || 0) + dIn), noShows: Math.max(0, (cur.noShows || 0) + dNs) };
   }
   if (Object.keys(names).length) await S.db.collection("club").doc("roster").update({ players: names });
-  if (Object.keys(info).length) await setInfo(info);
+  if (Object.keys(info).length) {
+    await setInfo(info);
+    const att = {}; for (const [s, v] of Object.entries(info)) if (typeof v.attended === "number") att[s] = v.attended;
+    if (Object.keys(att).length) await S.db.collection("club").doc("stats").update({ attended: att });
+  }
   if (Object.keys(lvl).length) await S.db.collection("admin").doc("levels").update({ levels: lvl });
   await S.db.collection("admin/log/practices").doc(pid).set({ attendees: [...nextIn], noShows: [...nextNs], signedUp: entriesFor(pid).confirmed.length, final: !!final, recordedAt: Date.now() });
 }
@@ -1035,6 +1072,37 @@ function autoTeams() {
       return;
     }
   }
+}
+
+/* ---------- attendance leaderboard (all members) ---------- */
+function renderLeaderboard() {
+  const wrap = h("div", { style: "display:grid;gap:12px" });
+  wrap.append(h("h2", { class: "section", style: "margin:0" }, "Attendance leaderboard"));
+  const rows = Object.entries(S.stats).filter(([, n]) => n > 0).map(([slug, n]) => ({ slug, n }))
+    .sort((a, b) => b.n - a.n || nameOf(a.slug).localeCompare(nameOf(b.slug)));
+  // standard competition ranking: ties share a rank (1, 2, 2, 4)
+  rows.forEach((r, i) => { r.rank = i && rows[i - 1].n === r.n ? rows[i - 1].rank : i + 1; });
+  const me = mySlug(), mine = rows.find(r => r.slug === me);
+  wrap.append(h("p", { class: "muted", style: "margin:0" }, rows.length
+    ? `Practices attended, counted when the board records attendance after each practice.` + (mine ? ` You're #${mine.rank} with ${mine.n}.` : me ? " Come to a practice to get on the board." : "")
+    : "No attendance recorded yet. The leaderboard fills in after the first practice."));
+  if (!rows.length) return wrap;
+  const medal = r => r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
+  wrap.append(h("div", { class: "tablewrap" }, h("table", null,
+    h("thead", null, h("tr", null, h("th", null, "#"), h("th", null, "Player"), h("th", { style: "text-align:right" }, "Practices"))),
+    h("tbody", null, rows.map(r => h("tr", { style: r.slug === me ? "font-weight:700;background:var(--accent-soft)" : null },
+      h("td", { class: "n", style: "text-align:left;width:40px" }, medal(r)),
+      h("td", null, h("div", { class: "who" }, avatar(r.slug), h("span", { text: nameOf(r.slug) }))),
+      h("td", { class: "n" }, r.n)))))));
+  return wrap;
+}
+/* Board only: keep the public leaderboard (club/stats) in step with the private attendance counts. */
+function autoSyncStats() {
+  if (!isBoard() || S.busy || !S.loaded.info || !S.loaded.stats || S.autoTried.has("stats")) return;
+  const diff = {};
+  for (const [slug, inf] of Object.entries(S.info)) if ((inf.attended || 0) !== (S.stats[slug] || 0)) diff[slug] = inf.attended || 0;
+  S.autoTried.add("stats");
+  if (Object.keys(diff).length) S.db.collection("club").doc("stats").update({ attended: diff }).catch(e => console.warn("stats", e));
 }
 
 /* ---------- roster (board only) ---------- */
@@ -1124,13 +1192,14 @@ function startListeners() {
   watch(db.collection("practices"), "practices", s => { const m = collMap(s); S.cancelled = {}; for (const [k, v] of Object.entries(m)) if (v.cancelled) S.cancelled[k] = true; });
   watch(db.collection("photos"), "photos", s => { S.photos = collMap(s); });
   watch(db.collection("claims"), "claims", s => { S.claims = collMap(s); });
+  watch(db.collection("club").doc("stats"), "stats", s => { S.stats = s.data()?.attended || {}; });
   // Board check: config/board is readable only by people on it, so a permission error simply means "member".
   db.collection("config").doc("board").onSnapshot(s => {
     const emails = (s.data()?.emails || []).map(x => String(x).trim().toLowerCase());
-    S.admin = emails.includes((S.authUser?.email || "").toLowerCase());
+    S.admin = emails.includes((S.authUser?.email || "").toLowerCase()); S.loaded.board = true;
     if (S.admin) startAdmin(); else markAdminLoaded();
     render();
-  }, () => { S.admin = false; markAdminLoaded(); render(); });
+  }, () => { S.admin = false; S.loaded.board = true; markAdminLoaded(); render(); });
 }
 
 render(true);
