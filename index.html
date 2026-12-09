@@ -335,7 +335,7 @@ const S = {
   db: null, fs: null, authUser: null, uid: null, admin: false, boardCfg: {}, ready: false, noDb: false,
   roster: {}, rosterAll: {}, rosterExists: null, levels: {}, levelsExists: null, info: {}, infoExists: null, preview: false,
   signups: {}, teams: {}, drafts: {}, cancelled: {}, log: {}, photos: {}, claims: {}, tourns: {}, directory: {},
-  myProfile: null, allProfiles: {},
+  myProfile: null, allProfiles: {}, requests: {}, myRequest: null,
   loaded: {}, slow: false, tab: "practices", busy: false,
   confirming: null, autoTried: new Set(), err: null, rosterFilter: ""
 };
@@ -803,6 +803,15 @@ function renderNotices() {
       h("button", { class: "btn small", type: "button", onclick: () => { S.preview = !S.preview; S.tab = "practices"; S.confirming = null; render(true); } },
         S.preview ? "Back to board view" : "Preview member view")));
   }
+  // board access requests (board members approve; approving adds the requester's Google email to the board list)
+  if (board()) for (const [uid, r] of Object.entries(S.requests || {})) {
+    const title = S.info[r.player]?.board;
+    box.append(h("div", { class: "notice info", style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" },
+      h("span", { style: "flex:1 1 260px" }, h("b", null, `${nameOf(r.player)} requests board access. `),
+        title ? `Board title: ${title}. ` : h("span", { class: "ns" }, "Not listed as a board member. "), `Google account: ${r.email}`),
+      h("button", { class: "btn small primary", type: "button", disabled: S.busy, onclick: () => act(() => approveRequest(uid, r), `${nameOf(r.player)} is now on the board`) }, "Approve"),
+      h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => S.db.collection("accessRequests").doc(uid).delete(), "Request declined") }, "Decline")));
+  }
   // "You're in" notice for anyone who moved up from the waitlist
   const md = myDoc(), now = new Date();
   if (md?.waitlisted && !S.preview) {
@@ -858,6 +867,12 @@ function renderMe() {
         ? h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = true; render(true); } }, "Change")
         : h("span", { class: "muted" }, "Wrong name? Ask a board member."),
       h("span", { style: "flex:1" }), signOutBtn));
+    const title = S.directory?.[slug]?.board;
+    if (title && !isBoard()) box.append(h("div", { class: "notice info", style: "margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center" },
+      S.myRequest
+        ? h("span", null, h("b", null, "Board access requested. "), "A board member will approve it shortly. The board view appears here as soon as they do.")
+        : [h("span", { style: "flex:1 1 260px" }, h("b", null, `You're listed on the board (${title}). `), "Request board access to manage practices, teams and members."),
+           h("button", { class: "btn primary small", type: "button", disabled: S.busy, onclick: () => act(() => S.db.collection("accessRequests").doc(S.uid).set({ email: myEmail(), player: slug, at: Date.now() }), "Request sent") }, "Request board access")]));
     return;
   }
   const inp = h("input", { type: "text", id: "me-name", list: "roster-names", placeholder: "Start typing your name", autocomplete: "off", "aria-label": "Your name" });
@@ -1639,11 +1654,11 @@ function buildDirectory() {
     const inf = S.info[slug] || {};
     let positions = profPositions(profileOf(slug, pf => profPositions(pf).length));
     if (!positions.length && POS_WORD[inf.pos]) positions = [inf.pos];
-    out[slug] = { positions, female: isFemale(slug), attended: inf.attended || 0 };
+    out[slug] = { positions, female: isFemale(slug), attended: inf.attended || 0, board: inf.board || null };
   }
   return out;
 }
-const stableJson = o => JSON.stringify(Object.keys(o).sort().map(k => [k, (o[k]?.positions || []).join("|"), !!o[k]?.female, o[k]?.attended || 0]));
+const stableJson = o => JSON.stringify(Object.keys(o).sort().map(k => [k, (o[k]?.positions || []).join("|"), !!o[k]?.female, o[k]?.attended || 0, o[k]?.board || null]));
 let dirT;
 function syncDirectory() {
   if (!S.admin || !S.db || S.busy) return;
@@ -1686,6 +1701,18 @@ function renderDirectory() {
   return wrap;
 }
 
+async function approveRequest(uid, r) {
+  const emails = [...new Set([...(S.boardCfg.emails || []).map(x => String(x).toLowerCase()), String(r.email).toLowerCase()])];
+  await S.db.collection("config").doc("board").update({ emails });
+  await S.db.collection("accessRequests").doc(uid).delete();
+}
+/* Board only: remove someone's board access by email (from the browser console: cbsfc.removeBoardEmail("x@gsb.columbia.edu")). */
+async function removeBoardEmail(email) {
+  const emails = (S.boardCfg.emails || []).filter(x => String(x).toLowerCase() !== String(email).toLowerCase());
+  await S.db.collection("config").doc("board").update({ emails });
+  return emails;
+}
+
 /* ---------- one-time data import (board only; run from the browser console as cbsfc.importData({...})) ---------- */
 async function importData(d) {
   if (!isBoard()) throw new Error("Board members only");
@@ -1719,7 +1746,7 @@ async function importData(d) {
   }
   return done;
 }
-window.cbsfc = { importData, state: S };
+window.cbsfc = { importData, removeBoardEmail, state: S };
 
 /* ---------- boot ---------- */
 function watch(ref, key, onData) {
@@ -1742,6 +1769,7 @@ function startAdmin() {
   watch(db.collection("admin").doc("players"), "info", s => { S.infoExists = s.exists; S.info = s.data()?.players || {}; });
   watch(db.collection("admin/drafts/teams"), "drafts", s => { S.drafts = collMap(s); });
   watch(db.collection("admin/log/practices"), "log", s => { S.log = collMap(s); });
+  watch(db.collection("accessRequests"), "requests", s => { S.requests = collMap(s); });
 }
 function startListeners() {
   const db = S.db;
@@ -1761,6 +1789,7 @@ function startListeners() {
   watch(db.collection("practices"), "practices", s => { const m = collMap(s); S.cancelled = {}; for (const [k, v] of Object.entries(m)) if (v.cancelled) S.cancelled[k] = true; });
   watch(db.collection("photos"), "photos", s => { S.photos = collMap(s); });
   watch(db.collection("claims"), "claims", s => { S.claims = collMap(s); });
+  db.collection("accessRequests").doc(S.uid).onSnapshot(s => { S.myRequest = s.exists ? s.data() : null; render(); }, () => {});
   db.collection("profiles").doc(S.uid).onSnapshot(s => { S.myProfile = s.exists ? s.data() : null; if (!s.metadata.fromCache) S.myProfileLoaded = true; render(); }, e => console.warn("profile", e));
 }
 

@@ -100,6 +100,16 @@ service cloud.firestore {
         && (!('player' in resource.data) || request.resource.data.player == resource.data.player);
     }
 
+    // Board access requests: a member asks for board access; board members see them and approve or decline.
+    match /accessRequests/{uid} {
+      allow read, delete: if isBoard();
+      allow read: if isColumbia() && request.auth.uid == uid;
+      allow create, update: if isColumbia() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'player', 'at'])
+        && request.resource.data.email == request.auth.token.email.lower()
+        && ownsName(request.resource.data.player);
+    }
+
     // Levels, positions, no-show counts, female flags, board titles, draft teams, attendance log: board only.
     match /admin/{rest=**} {
       allow read, write: if isBoard();
