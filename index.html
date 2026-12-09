@@ -7,42 +7,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;padding:0}
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
 img{max-width:100%}
-[hidden]:not([hidden=until-found i]){display:none!important}
+[hidden]{display:none!important}
 /* Layout: one column of fixture cards, each a date block + body; teams render as kit-coloured columns. */
 :root {
-  --bg: #e2efe5; --stripe: rgba(255,255,255,.1); --surface: #ffffff; --surface-2: #f6f8f6; --ink: #121814; --muted: #5a675f; --line: #d5ddd7;
+  --bg: #eef2ee; --surface: #ffffff; --surface-2: #f6f8f6; --ink: #121814; --muted: #5a675f; --line: #d5ddd7;
   --accent: #1c6a43; --accent-ink: #ffffff; --accent-soft: #dcefe3;
   --warn: #9a5b06; --warn-soft: #fbefd9; --danger: #b42318; --danger-soft: #fbe4e1;
   --kit-black: #17191b; --kit-black-ink: #ffffff; --kit-white: #ffffff; --kit-white-ink: #121814;
   --kit-red: #c8102e; --kit-red-ink: #ffffff; --kit-blue: #1d4fd8; --kit-blue-ink: #ffffff;
   --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0e1310; --surface: #161d19; --surface-2: #1c2520; --ink: #e6ede8; --muted: #95a39a; --line: #2b3530;
   --accent: #52c48a; --accent-ink: #08130d; --accent-soft: #1d3a2a;
   --warn: #f0b45a; --warn-soft: #3a2c14; --danger: #f2877c; --danger-soft: #3d1d1a;
-  --kit-black: #050606; --kit-white: #f4f6f4; --stripe: rgba(255,255,255,.008); color-scheme: dark } }
+  --kit-black: #050606; --kit-white: #f4f6f4; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0e1310; --surface: #161d19; --surface-2: #1c2520; --ink: #e6ede8; --muted: #95a39a; --line: #2b3530;
   --accent: #52c48a; --accent-ink: #08130d; --accent-soft: #1d3a2a;
   --warn: #f0b45a; --warn-soft: #3a2c14; --danger: #f2877c; --danger-soft: #3d1d1a;
-  --kit-black: #050606; --kit-white: #f4f6f4; --stripe: rgba(255,255,255,.008); color-scheme: dark }
+  --kit-black: #050606; --kit-white: #f4f6f4; color-scheme: dark }
 
 * { box-sizing: border-box }
-body { background: repeating-linear-gradient(90deg, var(--stripe) 0 72px, transparent 72px 144px) fixed, var(--bg); min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45 }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45 }
 .wrap { max-width: 880px; margin: 0 auto; padding-block: 24px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px }
 header.top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between }
 .brand h1 { font-family: var(--display); font-weight: 700; font-size: 2.4rem; line-height: 1; margin: 0; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance }
 .brand p { margin: 6px 0 0; color: var(--muted) }
-nav.tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px }
-nav.tabs button { border: 0; background: transparent; color: var(--muted); font: 600 13px var(--body); padding: 6px 14px; border-radius: 999px; cursor: pointer }
+nav.tabs { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px }
+nav.tabs button { white-space: nowrap; flex: none; border: 0; background: transparent; color: var(--muted); font: 600 13px var(--body); padding: 6px 14px; border-radius: 999px; cursor: pointer }
 nav.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg) }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px }
@@ -130,12 +128,9 @@ details.lists summary { cursor: pointer; font-weight: 600; font-size: 13px; colo
 .admin { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px }
 .admin .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .admin .tag { font: 700 10px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-right: 4px }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden }
-.seg button { border: 0; background: var(--surface); color: var(--ink); font: 600 12px var(--body); padding: 6px 10px; cursor: pointer; border-right: 1px solid var(--line) }
-.seg button:last-child { border-right: 0 }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
-.seg button:disabled { color: var(--muted); cursor: default; opacity: .5 }
 .att { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px }
+.att label { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; min-width: 0 }
+.att label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .muted { color: var(--muted) }
 .empty { color: var(--muted); font-size: 13px; padding: 4px 0 }
 
@@ -165,6 +160,66 @@ td.wrapcell { white-space: normal; min-width: 220px }
 .av.md.ini { font-size: 11px }
 .who { display: flex; align-items: center; gap: 10px }
 .photobtns { display: inline-flex; gap: 8px; margin-left: 4px; font-size: 12px }
+.btn.link.dangerlink { color: var(--danger) }
+.tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+@media (max-width: 560px) { .tgrid { grid-template-columns: 1fr } }
+.tcard { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 14px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit }
+.tcard:hover { border-color: var(--ink) }
+.tcard[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+.tcard .tname { font-family: var(--display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; letter-spacing: .04em }
+.tcard .tdates { font-size: 13px; color: var(--muted) }
+.tcard .tbc { font: 700 10px var(--body); letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px }
+.tinfo { display: grid; gap: 10px; justify-items: start }
+.tinfo p { margin: 0; line-height: 1.5 }
+.tinfo a:not(.btn) { color: var(--accent); font-weight: 600; word-break: break-all }
+.tinfo a.btn { text-decoration: none }
+dialog.modal { border: 0; border-radius: 12px; padding: 20px; max-width: min(380px, calc(100% - 32px)); background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.25); display: grid; gap: 12px }
+dialog.modal:not([open]) { display: none }
+dialog.modal::backdrop { background: rgba(0,0,0,.45) }
+dialog.modal .mq { margin: 0; font-weight: 700; font-size: 1.1rem }
+.tstatus { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.tsel { font-weight: 600; color: var(--accent) }
+.subtabs { display: flex; flex-wrap: wrap; gap: 6px; width: 100% }
+.subtabs button { font: 600 13px var(--body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer }
+.subtabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.tinfo .tbody { display: grid; gap: 12px; width: 100% }
+.tinfo h4.rh { margin: 6px 0 0; font-size: 14px }
+.tinfo h4.rh:first-child { margin-top: 0 }
+td.when { white-space: nowrap; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+.teditor .erow { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 10px }
+@media (max-width: 620px) { .teditor .erow { grid-template-columns: 1fr } }
+.efield { display: grid; gap: 4px }
+.efield .fk { font-size: 12px; color: var(--muted); font-weight: 600 }
+.teditor input[type=text], .teditor select, .teditor textarea { width: 100%; box-sizing: border-box; font: 14px var(--body); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink) }
+.teditor textarea { resize: vertical; line-height: 1.45 }
+.tcard:disabled { opacity: .55; cursor: default }
+ul.tlist { margin: 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.5 }
+button.namelink { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+button.namelink:hover { color: var(--accent); text-decoration-color: currentColor }
+.facts { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 8px 16px; align-items: baseline }
+.fact { display: contents }
+.fact .fk { font-size: 12px; color: var(--muted); font-weight: 600 }
+.fact .fv { font-size: 14px }
+ul.hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
+ul.hist li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px }
+ul.hist li:first-child { border-top: 0 }
+.seg { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface) }
+.seg .seglabel { padding: 0 8px 0 10px; font-size: 12px; color: var(--muted) }
+.seg button { font: 600 13px var(--body); padding: 7px 12px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer }
+.seg button:first-child { border-left: 0 }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink) }
+.seg button:disabled { color: var(--muted); cursor: default; opacity: .5 }
+.leaderboard { display: grid; gap: 10px }
+.lhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+ol.leaders { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+ol.leaders li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line) }
+ol.leaders li:first-child { border-top: 0 }
+ol.leaders .rank { width: 22px; text-align: center; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums }
+ol.leaders .lname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+ol.leaders .lcount { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px }
+.femtag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent) }
+input.editname { min-width: 0; width: 180px; padding: 6px 8px }
+.who.delask { flex-wrap: wrap; gap: 8px }
 .nscheck { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap }
 .attrow.isns .nscheck { color: var(--danger); font-weight: 600 }
 .kit li.colhead { font: 600 10px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding-bottom: 2px }
@@ -181,6 +236,30 @@ td.wrapcell { white-space: normal; min-width: 220px }
 .kitfoot b { font-family: var(--display); font-size: 1.2rem; color: var(--ink); font-variant-numeric: tabular-nums }
 input.nsbox { width: 16px; height: 16px; margin: 0 6px 0 0; accent-color: var(--danger); cursor: pointer; flex: none }
 input.nsbox:disabled { cursor: default; opacity: .45 }
+.profile { display: grid; gap: 14px; max-width: 640px }
+.pcard { display: grid; gap: 10px; padding: 18px 20px }
+.ptitle { margin: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: 1.35rem; text-wrap: balance }
+.prow { display: flex; gap: 18px; align-items: center; flex-wrap: wrap }
+.pcol { display: grid; gap: 8px; min-width: 0; flex: 1 1 220px }
+.pcol strong { font-size: 16px }
+.av.xl { width: 88px; height: 88px }
+.av.xl.ini { font-size: 28px }
+.small { font-size: 12.5px }
+.posgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+@media (max-width: 520px) { .posgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.poschoice { font: 600 14px var(--body); min-height: 48px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer }
+.poschoice:hover:not(:disabled) { border-color: var(--ink) }
+.poschoice[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.namefem { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px }
+.femself { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer }
+.femself input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer }
+.rategrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px }
+@media (max-width: 620px) { .rategrid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+textarea#profile-notes { font: 15px/1.5 var(--body); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; resize: vertical; width: 100% }
+td.c { text-align: center }
+input.fembox { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer }
+.picked { display: block; font-weight: 600; font-size: 12px }
+.pnotes { display: block; font-size: 12px; color: var(--muted); white-space: pre-wrap }
 .draft { display: grid; gap: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface-2) }
 .draftbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center }
 .dstate { font: 700 11px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--warn) }
@@ -214,9 +293,11 @@ select.mv { padding: 2px 4px; font-size: 11.5px; border-radius: 5px; max-width: 
       <p>Mon &amp; Wed 12:40–1:40 PM · Fri 11 AM–12 PM · 40 spots, then waitlist</p>
     </div>
     <nav class="tabs" id="tabs" hidden>
-      <button type="button" id="tab-practices" aria-selected="true">Practices</button>
-      <button type="button" id="tab-leaders" aria-selected="false">Leaderboard</button>
+      <button type="button" id="tab-practices" aria-selected="true">CBS FC Practice</button>
+      <button type="button" id="tab-tourn" aria-selected="false">Tournaments</button>
+      <button type="button" id="tab-dir" aria-selected="false">Members</button>
       <button type="button" id="tab-roster" aria-selected="false">Members</button>
+      <button type="button" id="tab-profile" aria-selected="false">My Profile</button>
     </nav>
   </header>
   <section class="panel" id="me">
@@ -229,13 +310,8 @@ select.mv { padding: 2px 4px; font-size: 11.5px; border-radius: 5px; max-width: 
 <datalist id="roster-names"></datalist>
 <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
 <div id="toast" hidden></div>
-
 <script type="module">
-/* ============================================================
-   STEP 1 OF SETUP: paste your Firebase web app config here.
-   (Firebase console → Project settings → Your apps → Web app → "Config")
-   These values are not secret; access is controlled by firestore.rules.
-   ============================================================ */
+/* Firebase web config for the cbs-fc project. These values are public by design; access is controlled by firestore.rules. */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDKKp6N3sowTeqYYu2jSIfY-1er_dVvleA",
   authDomain: "cbs-fc.firebaseapp.com",
@@ -256,14 +332,15 @@ const POS_ORDER = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
 const LEVELS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
 const S = {
-  db: null, authUser: null, uid: null, admin: false, ready: false, noDb: false, setupNeeded: false,
-  roster: {}, rosterExists: null, levels: {}, levelsExists: null, info: {}, infoExists: null, preview: false,
-  signups: {}, teams: {}, drafts: {}, cancelled: {}, log: {}, photos: {}, stats: {},
+  db: null, fs: null, authUser: null, uid: null, admin: false, boardCfg: {}, ready: false, noDb: false,
+  roster: {}, rosterAll: {}, rosterExists: null, levels: {}, levelsExists: null, info: {}, infoExists: null, preview: false,
+  signups: {}, teams: {}, drafts: {}, cancelled: {}, log: {}, photos: {}, claims: {}, tourns: {}, directory: {},
+  myProfile: null, allProfiles: {},
   loaded: {}, slow: false, tab: "practices", busy: false,
-  confirming: null, autoTried: new Set(), err: null, rosterFilter: "", claims: {}, fs: null
+  confirming: null, autoTried: new Set(), err: null, rosterFilter: ""
 };
 
-/* ---------- Firestore adapter (keeps the app's original collection().doc() style) ----------
+/* ---------- Firestore adapter (keeps the original collection().doc() style) ----------
    set = replace the whole document; update = deep-merge fields into it (creates it if missing). */
 function wrapDb(fs) {
   const docW = ref => ({
@@ -322,47 +399,56 @@ function statusOf(pr, now) {
 function slugify(s) { return s.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function cleanName(s) { return s.replace(/[⁠​﻿]/g, "").replace(/\s+/g, " ").trim(); }
 function nameOf(slug) {
-  if (S.roster[slug]) return S.roster[slug].name;
+  const r = (S.rosterAll || S.roster)[slug]; if (r?.name) return r.name;
   for (const d of Object.values(S.signups)) if (d.player === slug && d.name) return d.name;
   return slug;
 }
 function posOf(slug) { return S.info[slug]?.pos || "—"; }
-/* Board member = signed-in Google email is on the board list (config/board in Firestore).
+function myEmail() { return (S.authUser?.email || "").toLowerCase(); }
+/* Board member = Google email on the board list (config/board.emails, enforced by the database rules).
    Board view = a board member who isn't previewing the member view. Members never receive positions, levels or draft teams. */
-function isBoard() { return S.admin; }
+function isBoard() { return !!S.admin; }
 function board() { return isBoard() && !S.preview; }
+/* Presidents (board title "President") and site admins (config/board.admins) see and edit draft teams before they are published.
+   Other board members see teams once published. */
+function isPres() {
+  if (!board()) return false;
+  if ((S.boardCfg.admins || []).map(x => String(x).toLowerCase()).includes(myEmail())) return true;
+  return S.info[mySlug()]?.board === "President";
+}
 
-/* ---------- profile pictures ---------- */
+/* ---------- profile pictures (stored as small JPEGs in photos/{player}) ---------- */
 function uidFor(slug) { for (const [k, d] of Object.entries(S.signups)) if (d.player === slug && !d.manual) return k; return null; }
 function initials(n) { const p = n.split(" ").filter(Boolean); return ((p[0]?.[0] || "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
 const AV_COLORS = ["#1c6a43", "#9a3412", "#1e40af", "#6b21a8", "#0f766e", "#a16207", "#be123c", "#334155"];
 function initialsAv(slug, cls) { return h("span", { class: cls + " ini", style: `background:${AV_COLORS[hashStr(slug) % AV_COLORS.length]}`, "aria-hidden": "true" }, initials(nameOf(slug))); }
+function photoData(slug) { const d = S.photos[slug]?.data; return typeof d === "string" && d.startsWith("data:image/") ? d : null; }
+function hasPhoto(slug) { return !S.loaded.photos || !!photoData(slug); }
 function avatar(slug, cls = "av") {
-  // 1) photo uploaded by the board; 2) the player's own Google photo; 3) initials
-  const photo = S.photos[slug]?.data;
-  if (typeof photo === "string" && photo.startsWith("data:image/")) {
-    const img = h("img", { class: cls, src: photo, alt: "", loading: "lazy" });
-    img.onerror = () => img.replaceWith(initialsAv(slug, cls));
-    return img;
-  }
+  const d = photoData(slug);
+  if (d) { const img = h("img", { class: cls, src: d, alt: "", loading: "lazy" }); img.onerror = () => img.replaceWith(initialsAv(slug, cls)); return img; }
   return initialsAv(slug, cls);
 }
-function hasPhoto(slug) { if (!S.loaded.photos) return true; const d = S.photos[slug]?.data; return typeof d === "string" && d.startsWith("data:image/"); }
-/* Photos are stored as small (128px) JPEG data URLs, one Firestore document each, so no paid Storage bucket is needed. */
 async function shrinkImage(file) {
-  const bmp = await createImageBitmap(file), size = 128;
-  const c = document.createElement("canvas"); c.width = c.height = size;
+  if (file.size > 20 * 1024 * 1024) throw { code: "too_large" };
+  let bmp; try { bmp = await createImageBitmap(file); } catch { throw { code: "unsupported_type" }; }
+  const size = 160, c = document.createElement("canvas"); c.width = c.height = size;
   const sc = Math.max(size / bmp.width, size / bmp.height), w = bmp.width * sc, hh = bmp.height * sc;
   c.getContext("2d").drawImage(bmp, (size - w) / 2, (size - hh) / 2, w, hh);
-  return c.toDataURL("image/jpeg", 0.8);
+  return c.toDataURL("image/jpeg", 0.82);
 }
 async function setPhoto(slug, file) {
   const ref = S.db.collection("photos").doc(slug);
   if (!file) { await ref.delete(); return; }
-  if (file.size > 20 * 1024 * 1024) throw { code: "too_large" };
-  let data;
-  try { data = await shrinkImage(file); } catch { throw { code: "unsupported_type" }; }
-  await ref.set({ data, at: Date.now() });
+  await ref.set({ data: await shrinkImage(file), at: Date.now() });
+}
+async function setOwnPhoto(file) { await setPhoto(mySlug(), file); }
+/* Delete a member (board only): hidden from the roster and the name picker, sign-ups and account link cleared.
+   The name is kept (flagged removed) so past attendance still reads properly; re-adding the same name restores them. */
+async function deletePlayer(slug) {
+  await S.db.collection("club").doc("roster").update({ players: { [slug]: { removed: true } } });
+  for (const [key, d] of Object.entries(S.signups)) if (d.player === slug) await S.db.collection("signups").doc(key).delete();
+  if (S.claims[slug]) await S.db.collection("claims").doc(slug).delete();
 }
 function draftRef(pid) { return S.db.collection("admin").doc("drafts").collection("teams").doc(pid); }
 async function setInfo(patch) { await S.db.collection("admin").doc("players").update({ players: patch }); }
@@ -384,7 +470,18 @@ function claimedBy(slug) {
   for (const [k, d] of Object.entries(S.signups)) if (d.player === slug && !d.manual && k !== S.uid) return k;
   return null;
 }
-/* ---------- duplicate-name check ---------- */
+
+async function writeSignup(key, mutate) {
+  const cur = S.signups[key] ? structuredClone(S.signups[key]) : { practices: {} };
+  cur.practices = cur.practices || {};
+  mutate(cur);
+  delete cur.avatar; delete cur.photo;
+  const cutoff = practiceList(new Date(Date.now() - 30 * 864e5))[0]?.id || "";
+  for (const k of Object.keys(cur.practices)) if (k < cutoff) delete cur.practices[k];
+  await S.db.collection("signups").doc(key).set(cur);
+}
+
+/* ---------- linking a Google account to one member name ---------- */
 function lev(a, b) {
   const m = a.length, n = b.length; if (!m || !n) return m + n;
   let prev = Array.from({ length: n + 1 }, (_, j) => j);
@@ -408,15 +505,13 @@ function nameSimilarity(a, b) {
   }
   return 0;
 }
-/* Everyone known: roster members plus self-registered new players. */
 function knownPeople() {
   const out = new Map();
   for (const [slug, p] of Object.entries(S.roster)) out.set(slug, p.name);
   for (const d of Object.values(S.signups)) if (d.player && d.name && !out.has(d.player)) out.set(d.player, d.name);
   return out;
 }
-/* Link this Google account to a member name: the claim and the sign-up record are written together, so the
-   database rules can check that each name has one account and each account one name. */
+/* The claim and the sign-up record are written together so the rules can check one account per name, one name per account. */
 async function linkMe(slug, name, isNew) {
   const old = mySlug();
   const cur = S.signups[S.uid] ? structuredClone(S.signups[S.uid]) : { practices: {} };
@@ -424,7 +519,7 @@ async function linkMe(slug, name, isNew) {
   cur.player = slug;
   if (name) cur.name = name; else delete cur.name;
   if (isNew) cur.isNew = true; else delete cur.isNew;
-  delete cur.avatar;
+  delete cur.avatar; delete cur.photo;
   const b = writeBatch(S.fs);
   if (old && old !== slug && S.claims[old]?.uid === S.uid) b.delete(doc(S.fs, "claims", old)); // board members only (rules)
   if (S.claims[slug]?.uid !== S.uid) b.set(doc(S.fs, "claims", slug), { uid: S.uid, at: Date.now() });
@@ -438,15 +533,22 @@ async function unlink(slug) {
   if (uid && S.signups[uid]) { const d = structuredClone(S.signups[uid]); delete d.player; b.set(doc(S.fs, "signups", uid), d); }
   await b.commit();
 }
-
-async function writeSignup(key, mutate) {
-  const cur = S.signups[key] ? structuredClone(S.signups[key]) : { practices: {} };
-  cur.practices = cur.practices || {};
-  mutate(cur);
-  delete cur.avatar;
-  const cutoff = practiceList(new Date(Date.now() - 30 * 864e5))[0]?.id || "";
-  for (const k of Object.keys(cur.practices)) if (k < cutoff) delete cur.practices[k];
-  await S.db.collection("signups").doc(key).set(cur);
+/* Accounts linked before claims existed get their claim created once (only if the name is still free). */
+function autoClaim() {
+  const slug = mySlug();
+  if (!slug || !S.loaded.claims || !S.loaded.signups || S.claims[slug] || S.autoTried.has("claim") || S.busy) return;
+  S.autoTried.add("claim");
+  S.db.collection("claims").doc(slug).set({ uid: S.uid, at: Date.now() }).catch(e => console.warn("claim", e));
+}
+/* Board only: people who linked themselves as new players are added to the roster automatically. */
+function autoRoster() {
+  if (!isBoard() || S.busy || !S.loaded.roster || !S.loaded.signups) return;
+  const add = {};
+  for (const d of Object.values(S.signups)) {
+    if (!d.player || !d.name || d.manual || S.rosterAll[d.player] || S.autoTried.has("r:" + d.player)) continue;
+    S.autoTried.add("r:" + d.player); add[d.player] = { name: d.name };
+  }
+  if (Object.keys(add).length) S.db.collection("club").doc("roster").update({ players: add }).catch(e => console.warn("roster", e));
 }
 
 /* ---------- team balancing ---------- */
@@ -456,15 +558,16 @@ function validKs(n) { const ks = [2, 3, 4].filter(k => n >= 6 * k && n <= 10 * k
 function makeTeams(players, k, seed) {
   const rnd = mulberry32(seed), n = players.length;
   const sizes = Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0));
-  const P = players.map(p => ({ ...p, pi: POS_ORDER[p.pos] ?? 2, strong: p.level >= 4 ? 1 : 0 }));
+  const P = players.map(p => ({ ...p, pi: POS_ORDER[p.pos] ?? 2, strong: p.level >= 4 ? 1 : 0, fem: p.female ? 1 : 0 }));
   function cost(assign) {
-    const sum = new Array(k).fill(0), cnt = new Array(k).fill(0), pos = Array.from({ length: k }, () => [0, 0, 0, 0]), st = new Array(k).fill(0);
-    for (let i = 0; i < n; i++) { const t = assign[i]; sum[t] += P[i].level; cnt[t]++; pos[t][P[i].pi]++; st[t] += P[i].strong; }
+    const sum = new Array(k).fill(0), cnt = new Array(k).fill(0), pos = Array.from({ length: k }, () => [0, 0, 0, 0]), st = new Array(k).fill(0), fe = new Array(k).fill(0);
+    for (let i = 0; i < n; i++) { const t = assign[i]; sum[t] += P[i].level; cnt[t]++; pos[t][P[i].pi]++; st[t] += P[i].strong; fe[t] += P[i].fem; }
     const avg = sum.map((s, t) => s / cnt[t]);
     const spread = Math.max(...avg) - Math.min(...avg);
     const sp = a => Math.max(...a) - Math.min(...a);
-    const gk = sp(pos.map(x => x[0])), def = sp(pos.map(x => x[1])), fwd = sp(pos.map(x => x[3])), str = sp(st);
-    return spread + 0.01 * Math.max(0, gk - 1) + 0.002 * (Math.max(0, def - 1) + Math.max(0, fwd - 1) + Math.max(0, str - 1));
+    const gk = sp(pos.map(x => x[0])), def = sp(pos.map(x => x[1])), fwd = sp(pos.map(x => x[3])), str = sp(st), fem = sp(fe);
+    // women spread evenly across teams, same weight as goalkeepers
+    return spread + 0.01 * (Math.max(0, gk - 1) + Math.max(0, fem - 1)) + 0.002 * (Math.max(0, def - 1) + Math.max(0, fwd - 1) + Math.max(0, str - 1));
   }
   function climb(assign) {
     let c = cost(assign), improved = true, guard = 0;
@@ -506,7 +609,7 @@ function makeTeams(players, k, seed) {
 async function generateTeams(pid, k, seed) {
   const { confirmed } = entriesFor(pid);
   if (confirmed.length < 2) return;
-  const players = confirmed.map(e => ({ slug: e.slug, level: levelOf(e.slug), pos: S.info[e.slug]?.pos || "MID" }));
+  const players = confirmed.map(e => ({ slug: e.slug, level: levelOf(e.slug), pos: S.info[e.slug]?.pos || "MID", female: isFemale(e.slug) }));
   const ks = validKs(players.length);
   if (!ks.includes(k)) k = ks[0];
   seed = seed ?? hashStr(pid + players.map(p => p.slug).join());
@@ -537,7 +640,7 @@ function errMsg(e) {
   if (e?.code === "permission-denied") return "You don't have permission to change this. Ask a board member.";
   if (e?.code === "unsupported_type") return "That photo couldn't be read. Use a JPG, PNG or WebP image.";
   if (e?.code === "too_large") return "That photo is too large. Use one under 20 MB.";
-  if (e?.code === "resource-exhausted") return "The free daily limit for the sign-up sheet was reached. Try again tomorrow.";
+  if (e?.code === "resource-exhausted") return "The sign-up sheet hit its free daily limit. Try again tomorrow.";
   return "That didn't save. Check your connection and try again.";
 }
 async function act(fn, okMsg) {
@@ -547,10 +650,8 @@ async function act(fn, okMsg) {
   finally { S.busy = false; render(true); }
 }
 
-/* ---------- sign-in ---------- */
+/* ---------- sign-in: members need a Columbia Google account; board members may use any account ---------- */
 let auth = null;
-/* Members must use a Columbia Google account (@columbia.edu or any @….columbia.edu, e.g. @gsb.columbia.edu).
-   Board members (config/board) may use any account. The Firestore rules enforce the same thing. */
 function columbiaEmail(e) { return /@([a-z0-9-]+\.)*columbia\.edu$/i.test(e || ""); }
 function allowedHere() { return columbiaEmail(S.authUser?.email) || S.admin; }
 async function doSignIn() {
@@ -570,51 +671,130 @@ async function doSignOut() { await signOut(auth); location.reload(); }
 let pending = false;
 function render(force) {
   const a = document.activeElement;
-  if (!force && a && (a.tagName === "INPUT" && a.type !== "checkbox" || a.tagName === "SELECT") && document.getElementById("app").contains(a)) { pending = true; return; }
+  if (!force && a && (a.tagName === "INPUT" && a.type !== "checkbox" || a.tagName === "SELECT" || a.tagName === "TEXTAREA") && document.getElementById("app").contains(a)) { pending = true; return; }
   pending = false;
   renderMe(); renderNotices();
-  const ok = S.uid && allowedHere();
-  document.getElementById("tabs").hidden = !ok;
-  document.getElementById("tab-roster").hidden = !board();
-  if (S.tab === "roster" && !board()) S.tab = "practices";
-  document.getElementById("tab-practices").setAttribute("aria-selected", S.tab === "practices");
-  document.getElementById("tab-leaders").setAttribute("aria-selected", S.tab === "leaders");
-  document.getElementById("tab-roster").setAttribute("aria-selected", S.tab === "roster");
   const main = document.getElementById("main"); main.replaceChildren();
-  if (ok) {
-    if (S.tab === "roster") main.append(renderRoster(), renderLog());
-    else if (S.tab === "leaders") main.append(renderLeaderboard());
-    else main.append(...renderPractices());
-  }
+  const ok = !!(S.uid && S.loaded.board && allowedHere());
+  document.getElementById("tabs").hidden = !ok;
+  if (!ok) return;
+  // Members: "CBS FC Practice" + "Tournaments" + "Members" (directory) + "My Profile". Board: "Practices" + "Tournaments" + "Members" (full roster) + "My Profile".
+  if ((S.tab === "roster" || S.tab === "player") && !board()) S.tab = "practices";
+  if (S.tab === "dir" && board()) S.tab = "roster";
+  if (S.tab === "profile" && !mySlug()) S.tab = "practices";
+  document.getElementById("tab-profile").hidden = !mySlug();
+  document.getElementById("tab-tourn").setAttribute("aria-selected", S.tab === "tourn");
+  document.getElementById("tab-practices").textContent = board() ? "Practices" : "CBS FC Practice";
+  document.getElementById("tab-roster").hidden = !board();
+  document.getElementById("tab-dir").hidden = board();
+  document.getElementById("tab-dir").setAttribute("aria-selected", S.tab === "dir");
+  document.getElementById("tab-practices").setAttribute("aria-selected", S.tab === "practices");
+  document.getElementById("tab-roster").setAttribute("aria-selected", S.tab === "roster" || S.tab === "player");
+  document.getElementById("tab-profile").setAttribute("aria-selected", S.tab === "profile");
+  if (S.tab === "player" && board() && S.viewPlayer) main.append(renderPlayerPage(S.viewPlayer));
+  else if (S.tab === "roster" && board()) main.append(renderRoster(), renderLog());
+  else if (S.tab === "profile") main.append(renderProfile());
+  else if (S.tab === "tourn") main.append(renderTournaments());
+  else if (S.tab === "dir") main.append(renderDirectory());
+  else main.append(...renderPractices());
   const dl = document.getElementById("roster-names");
   const names = Object.values(S.roster).map(p => p.name).sort((a, b) => a.localeCompare(b));
   if (dl.childElementCount !== names.length) dl.replaceChildren(...names.map(n => h("option", { value: n })));
-  autoClaim();
-  autoTeams();
-  autoSyncStats();
-}
-/* Accounts linked before claims existed get their claim created once (only if the name is still free). */
-function autoClaim() {
-  const slug = mySlug();
-  if (!slug || !S.loaded.claims || !S.loaded.signups || S.claims[slug] || S.autoTried.has("claim") || S.busy) return;
-  S.autoTried.add("claim");
-  S.db.collection("claims").doc(slug).set({ uid: S.uid, at: Date.now() }).catch(e => console.warn("claim", e));
+  autoClaim(); autoRoster(); autoTeams(); syncDirectory();
 }
 document.getElementById("app").addEventListener("focusout", () => { if (pending) setTimeout(() => render(), 250); });
 document.getElementById("photo-input").addEventListener("change", e => {
   const f = e.target.files?.[0], slug = S.photoFor; e.target.value = "";
-  if (f && slug && S.db) act(() => setPhoto(slug, f), `Photo saved for ${nameOf(slug)}`);
+  if (!f || !S.db) return;
+  if (slug === "__me__") act(() => setOwnPhoto(f), "Your photo is saved");
+  else if (slug) act(() => setPhoto(slug, f), `Photo saved for ${nameOf(slug)}`);
 });
 document.getElementById("tab-practices").onclick = () => { S.tab = "practices"; render(true); };
 document.getElementById("tab-roster").onclick = () => { S.tab = "roster"; render(true); };
-document.getElementById("tab-leaders").onclick = () => { S.tab = "leaders"; render(true); };
+document.getElementById("tab-profile").onclick = () => { S.tab = "profile"; render(true); };
+document.getElementById("tab-dir").onclick = () => { S.tab = "dir"; render(true); };
+document.getElementById("tab-tourn").onclick = () => { S.tab = "tourn"; render(true); };
+
+/* ---------- My Profile (each member; position, notes and rating are readable only by them and the board) ---------- */
+const PROFILE_POS = [["DEF", "Defender"], ["MID", "Midfielder"], ["FWD", "Striker"], ["GK", "Goalie"]];
+const POS_WORD = Object.fromEntries(PROFILE_POS);
+const SELF_RATINGS = ["Beginner", "Basic contributor", "Solid contributor", "Crack", "Superstar"];
+function profileOf(slug, test = () => true) {
+  if (slug === mySlug() && S.myProfile && test(S.myProfile)) return S.myProfile;
+  return Object.values(S.allProfiles || {}).find(pf => pf.player === slug && test(pf)) || null;
+}
+// Female: a board tick (true or false) wins; otherwise what the member ticked on My Profile
+function isFemale(slug) {
+  const b = S.info[slug]?.female;
+  if (typeof b === "boolean") return b;
+  return !!profileOf(slug, pf => pf.female)?.female;
+}
+function profPositions(p) { return Array.isArray(p?.positions) ? p.positions.filter(x => POS_WORD[x]) : (p?.pos && POS_WORD[p.pos] ? [p.pos] : []); }
+async function saveProfile(patch) {
+  const cur = S.myProfile ? structuredClone(S.myProfile) : {};
+  const next = { ...cur, ...patch, player: mySlug(), updatedAt: Date.now() };
+  for (const k of Object.keys(next)) if (!["player", "positions", "pos", "notes", "selfRating", "female", "updatedAt"].includes(k)) delete next[k];
+  await S.db.collection("profiles").doc(S.uid).set(next);
+}
+function renderProfile() {
+  const slug = mySlug();
+  const wrap = h("div", { class: "profile" });
+  if (!slug) { wrap.append(h("p", { class: "empty" }, "Pick your name at the top of the page to set up your profile.")); return wrap; }
+  const prof = S.myProfile || {};
+  const hasOwn = !!photoData(slug);
+
+  wrap.append(h("section", { class: "panel pcard" },
+    h("h2", { class: "ptitle" }, "Photo"),
+    h("div", { class: "prow" }, avatar(slug, "av xl"),
+      h("div", { class: "pcol" },
+        h("div", { class: "namefem" },
+          h("strong", { text: nameOf(slug) }),
+          h("label", { class: "femself" },
+            (() => { const cb = h("input", { type: "checkbox", id: "self-female", disabled: S.busy }); cb.checked = !!prof.female;
+              cb.onchange = () => act(() => saveProfile({ female: cb.checked }), cb.checked ? "Saved: female" : "Saved"); return cb; })(),
+            "Please select if female")),
+        h("div", { class: "toolbar" },
+          h("button", { class: "btn primary small", type: "button", disabled: S.busy, onclick: () => { S.photoFor = "__me__"; document.getElementById("photo-input").click(); } }, hasOwn ? "Change photo" : "Upload a photo"),
+          hasOwn && board() ? h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => setOwnPhoto(null), "Photo removed") }, "Remove") : null),
+        h("span", { class: "muted small" }, "Your photo appears next to your name on the published teams. A photo is required to sign up. JPG, PNG or WebP.")))));
+
+  const mine = profPositions(prof);
+  wrap.append(h("section", { class: "panel pcard" },
+    h("h2", { class: "ptitle" }, "Position (select all that apply)"),
+    h("p", { class: "muted small", style: "margin:0" }, "Only you and the board can see this. It helps us balance the teams."),
+    h("div", { class: "posgrid", role: "group", "aria-label": "Your positions (select all that apply)" }, PROFILE_POS.map(([v, label]) => {
+      const on = mine.includes(v);
+      return h("button", { type: "button", class: "poschoice", role: "checkbox", "aria-checked": on ? "true" : "false", disabled: S.busy,
+        onclick: () => {
+          const next = PROFILE_POS.map(p => p[0]).filter(x => x === v ? !on : mine.includes(x));
+          act(() => saveProfile({ positions: next, pos: next[0] || null }), on ? `Removed ${label}` : `Added ${label}`);
+        } }, label);
+    })),
+    h("span", { class: "muted small" }, mine.length ? `Selected: ${mine.map(p => POS_WORD[p]).join(", ")}` : "Nothing selected yet.")));
+
+  if (S.notesDraft == null && S.myProfileLoaded) S.notesDraft = prof.notes || "";
+  const ta = h("textarea", { id: "profile-notes", rows: "5", maxlength: "600", placeholder: "e.g. I usually play left back, happy to go in goal if needed, recovering from an ankle injury…" });
+  ta.value = S.notesDraft ?? prof.notes ?? "";
+  const count = h("span", { class: "muted small" }, `${ta.value.length}/600`);
+  const saveBtn = h("button", { class: "btn primary small", type: "button", disabled: S.busy || ta.value === (prof.notes || "") }, "Save");
+  ta.addEventListener("input", () => { S.notesDraft = ta.value; S.myProfileLoaded = true; count.textContent = `${ta.value.length}/600`; saveBtn.disabled = S.busy || ta.value === (prof.notes || ""); });
+  saveBtn.onclick = () => act(() => saveProfile({ notes: ta.value.trim() }), "Saved");
+  wrap.append(h("section", { class: "panel pcard" },
+    h("h2", { class: "ptitle" }, "Feel free to be more specific"),
+    h("label", { for: "profile-notes", class: "muted small" }, "Anything about how or where you like to play. Only you and the board can see this."),
+    ta, h("div", { class: "toolbar", style: "justify-content:space-between" }, count, saveBtn)));
+
+  wrap.append(h("section", { class: "panel pcard" },
+    h("h2", { class: "ptitle" }, "Self-rated"),
+    h("p", { class: "muted small", style: "margin:0" }, "Pick one. Only you and the board can see this."),
+    h("div", { class: "rategrid", role: "radiogroup", "aria-label": "How would you rate yourself?" }, SELF_RATINGS.map((label, i) =>
+      h("button", { type: "button", class: "poschoice", role: "radio", "aria-checked": prof.selfRating === i + 1 ? "true" : "false", disabled: S.busy,
+        onclick: () => { if (prof.selfRating !== i + 1) act(() => saveProfile({ selfRating: i + 1 }), `Self-rating saved: ${label}`); } }, label)))));
+  return wrap;
+}
 function renderNotices() {
   const box = document.getElementById("notices"); box.replaceChildren();
-  if (S.setupNeeded) {
-    box.append(h("div", { class: "notice warn" }, "Setup needed: paste your Firebase config into FIREBASE_CONFIG at the top of the script in index.html (see README)."));
-    return;
-  }
-  if (isBoard()) {
+  if (isBoard() && allowedHere()) {
     box.append(h("div", { class: "viewbar" + (S.preview ? " preview" : "") },
       h("span", { class: "who" }, S.preview ? "Member view" : "Board view"),
       h("span", { class: "what" }, S.preview
@@ -637,16 +817,14 @@ function renderNotices() {
   }
   if (S.noDb) box.append(h("div", { class: "notice warn" }, "Couldn't connect to the sign-up sheet. Check your connection and refresh."));
   else if (S.slow) box.append(h("div", { class: "notice warn" }, "The sign-up sheet is taking a while to load. What you see may be out of date."));
-  if (S.ready && S.uid && S.loaded.roster && S.rosterExists === false && isBoard()) box.append(h("div", { class: "notice warn" }, "The member roster is empty. Add players on the Members tab."));
 }
 
 function renderMe() {
   const box = document.getElementById("me"); box.replaceChildren();
-  if (S.setupNeeded) { box.append(h("div", { class: "empty" }, "Sign-ups aren't set up yet.")); return; }
   if (!S.ready) { box.append(h("div", { class: "empty" }, "Connecting to the sign-up sheet…")); return; }
   if (!S.uid) {
     box.append(h("div", { class: "me" },
-      h("span", { class: "muted" }, "Sign in to see who's coming and sign up."),
+      h("span", { class: "muted" }, "Sign in with your Columbia Google account to see who's coming and sign up."),
       h("button", { class: "btn primary", type: "button", onclick: doSignIn }, "Sign in with Google")));
     return;
   }
@@ -661,23 +839,21 @@ function renderMe() {
   }
   const slug = mySlug();
   if (slug && !S.editingMe && !hasPhoto(slug)) {
-    // Required: everyone uploads their own photo before they can sign up (Google profile pictures aren't used).
     box.append(h("div", { class: "me" },
       initialsAv(slug, "av md"),
       h("span", null, h("b", null, `Welcome, ${nameOf(slug)}! One more step: add a profile photo. `),
         "It's required to sign up for practice, so the board and your teammates know who's who. Use a clear photo of your face."),
       h("span", { style: "flex:1" }),
-      h("button", { class: "btn primary", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, "Upload photo"),
+      h("button", { class: "btn primary", type: "button", disabled: S.busy, onclick: () => { S.photoFor = "__me__"; document.getElementById("photo-input").click(); } }, "Upload photo"),
       signOutBtn));
     return;
   }
   if (slug && !S.editingMe) {
     box.append(h("div", { class: "me" },
+      avatar(slug, "av md"),
       h("span", { class: "label" }, "Signing up as"), h("strong", { text: nameOf(slug) }),
       !S.roster[slug] ? h("span", { class: "muted" }, "new player") : null,
-      avatar(slug, "av md"),
       h("span", { class: "muted", title: S.authUser?.email || "" }, "· linked to your Google account"),
-      h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, "Change photo"),
       isBoard()
         ? h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = true; render(true); } }, "Change")
         : h("span", { class: "muted" }, "Wrong name? Ask a board member."),
@@ -691,7 +867,7 @@ function renderMe() {
   const doLink = (slug, name, isNew) => {
     if (claimedBy(slug)) { showErr(takenMsg(slug)); return; }
     S.editingMe = false;
-    act(() => linkMe(slug, name, isNew), `Linked to ${name || nameOf(slug)}. You can sign up below.`);
+    act(() => linkMe(slug, name, isNew), `Linked to ${name || nameOf(slug)}.`);
   };
   const claim = (asNew, confirmedNew) => {
     const raw = cleanName(inp.value); if (!raw) { inp.focus(); return; }
@@ -703,7 +879,6 @@ function renderMe() {
         h("button", { class: "btn link", type: "button", onclick: () => claim(true) }, "add yourself as a new player"), ".");
       return;
     }
-    // New player: block exact duplicates of anyone already known, and ask about look-alikes.
     const same = [...people].find(([, n]) => nameSimilarity(n, raw) === 2);
     if (same) { if (claimedBy(same[0])) showErr(takenMsg(same[0])); else doLink(same[0], S.roster[same[0]] ? null : same[1], !S.roster[same[0]]); return; }
     if (!confirmedNew) {
@@ -730,10 +905,43 @@ function renderMe() {
     h("span", { style: "flex:1" }), signOutBtn), err);
 }
 
+/* ---------- practices attended: sorting + leaderboard ---------- */
+// board pages read the live board data; members read the members directory
+function attendedOf(slug) {
+  if (board() && S.loaded.info) return S.info[slug]?.attended || 0;
+  return S.directory?.[slug]?.attended || 0;
+}
+function memberOrder(a, b) {
+  if (S.memberSort === "practices") { const d = attendedOf(b[0]) - attendedOf(a[0]); if (d) return d; }
+  return a[1].name.localeCompare(b[1].name);
+}
+function sortSwitch() {
+  const opt = (v, label) => h("button", { type: "button", role: "radio", "aria-checked": (S.memberSort || "name") === v ? "true" : "false",
+    onclick: () => { if ((S.memberSort || "name") !== v) { S.memberSort = v; render(true); } } }, label);
+  return h("div", { class: "seg", role: "radiogroup", "aria-label": "Sort members" }, h("span", { class: "seglabel" }, "Sort:"), opt("name", "A–Z"), opt("practices", "Most practices"));
+}
+function renderLeaderboard() {
+  const ranked = Object.keys(S.roster).map(slug => [slug, attendedOf(slug)]).filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1] || nameOf(a[0]).localeCompare(nameOf(b[0])));
+  const top = ranked.slice(0, 5);
+  const seeMore = h("button", { class: "btn small", type: "button", onclick: () => {
+    S.memberSort = "practices"; S.rosterFilter = ""; S.dirFilter = ""; S.tab = board() ? "roster" : "dir"; render(true); window.scrollTo({ top: 0 });
+  } }, "See more");
+  let rank = 0, prev = null;
+  const list = top.length
+    ? h("ol", { class: "leaders" }, top.map(([slug, n], i) => { if (n !== prev) { rank = i + 1; prev = n; }
+        return h("li", null, h("span", { class: "rank" }, rank), avatar(slug, "av md"), nameEl(slug, "lname"), h("span", { class: "lcount" }, `${n} practice${n === 1 ? "" : "s"}`)); }))
+    : h("p", { class: "muted", style: "margin:0" }, "No practices recorded yet. The leaderboard fills up after the first practice.");
+  return h("section", { class: "panel leaderboard" },
+    h("div", { class: "lhead" }, h("h2", { class: "ptitle", style: "margin:0" }, "Leaderboard"), h("span", { class: "muted small" }, "Most practices attended")),
+    list, h("div", { class: "toolbar", style: "justify-content:flex-end" }, seeMore));
+}
+
 function renderPractices() {
   const now = new Date(); const all = practiceList(now);
   const upcoming = all.filter(p => p.end > now).slice(0, 3);
   const out = [];
+  if (S.loaded.roster && (board() ? S.loaded.info : S.loaded.directory)) out.push(renderLeaderboard());
   out.push(h("h2", { class: "section" }, "Upcoming"));
   upcoming.forEach(p => out.push(renderFixture(p, now)));
   if (board()) {
@@ -750,7 +958,7 @@ function nameRow(e, i, pid, status) {
     h("span", { class: "num" }, i + 1),
     board() ? h("span", { class: "pos " + posOf(e.slug) }, posOf(e.slug)) : null,
     avatar(e.slug),
-    h("span", { class: "nm", text: nameOf(e.slug), title: nameOf(e.slug) }),
+    nameEl(e.slug, "nm"),
     board() ? h("span", { class: "lvl" }, levelOf(e.slug)) : null,
     board() && S.info[e.slug]?.noShows ? h("span", { class: "ns", title: `${S.info[e.slug].noShows} no-show(s)` }, "NS " + S.info[e.slug].noShows) : null,
     board() && status !== "done" && status !== "cancelled" ? (S.confirming === cKey
@@ -805,7 +1013,7 @@ function renderFixture(pr, now) {
         sub = onWait ? "You'll move up automatically if someone drops out." : (status === "open" ? "Can't make it? Drop out so someone on the waitlist gets your spot." : "Teams are set. If you can't make it, still drop out so the board can rebalance.");
         if (status !== "live") btn = h("button", { class: "btn danger", type: "button", disabled: S.busy, onclick: () => act(() => writeSignup(S.uid, d => { delete d.practices[pr.id]; if (d.waitlisted) delete d.waitlisted[pr.id]; }), onWait ? "Left the waitlist" : "You've dropped out") }, onWait ? "Leave waitlist" : "Drop out");
       } else if (status === "open" && !hasPhoto(me)) {
-        line = "Add your profile photo to sign up"; sub = "Upload it in the bar at the top of the page.";
+        line = "Add your profile photo to sign up"; sub = "Upload it in the bar at the top of the page or on My Profile.";
       } else if (status === "open") {
         const full = confirmed.length >= CAP;
         line = full ? "Practice is full" : "You're not signed up";
@@ -818,10 +1026,11 @@ function renderFixture(pr, now) {
       body.append(h("div", { class: "action" }, h("div", { class: "status" }, h("b", null, "Pick your name above to sign up"))));
     }
 
+    // teams: presidents see the draft (editable); other board members and everyone else see published teams
     const pub = S.teams[pr.id], draft = S.drafts[pr.id];
-    if (board() && draft) body.append(renderDraft(pr, draft, pub, confirmed, status));
+    if (board() && draft && (isPres() || pub)) body.append(renderDraft(pr, draft, pub, confirmed, status));
     else if (pub) body.append(renderPublished(pub));
-    else if (status === "closed" || status === "live") body.append(h("p", { class: "empty" }, confirmed.length < 2 ? "Not enough players for teams." : board() ? "Teams are being drafted…" : "Teams will be posted soon."));
+    else if (status === "closed" || status === "live") body.append(h("p", { class: "empty" }, confirmed.length < 2 ? "Not enough players for teams." : isPres() ? "Teams are being drafted…" : board() ? "The presidents are drafting the teams. They'll show here once published." : "Teams will be posted soon."));
 
     const det = h("details", { class: "lists" });
     det.open = status === "open" || (board() && status !== "done");
@@ -843,6 +1052,7 @@ function kitCard(kit, header, rows, footer) {
     h("header", null, h("span", { class: "shirt", "aria-hidden": "true" }), h("h4", null, KIT_LABEL[kit] || kit), header),
     h("ol", null, rows), footer || null);
 }
+/* Board-only no-show tick box: saves at once and moves the practice between the player's attended and no-show tallies. */
 function nsBox(pr, s, status, confirmed) {
   const done = status === "done";
   const cur = attMap(pr.id, confirmed, status), nm = nameOf(s);
@@ -862,7 +1072,7 @@ function renderPublished(pub) {
     h("div", { class: "teams" }, (pub.teams || []).map(t => {
       const ps = [...t.players].sort((x, y) => nameOf(x).localeCompare(nameOf(y)));
       return kitCard(t.kit, h("span", { class: "ct" }, ps.length + " players"),
-        ps.map(s => h("li", { class: s === me ? "mine" : null }, avatar(s), h("span", { class: "nm", text: nameOf(s), title: nameOf(s) }))));
+        ps.map(s => h("li", { class: s === me ? "mine" : null }, avatar(s), nameEl(s, "nm"))));
     })));
 }
 function publishedShape(draft, confirmedSet) {
@@ -918,7 +1128,7 @@ function renderDraft(pr, draft, pub, confirmed, status) {
       ps.map(s => { const dropped = !conf.has(s);
         return h("li", { class: "brow " + (s === me ? "mine " : "") + (dropped ? "dropped " : "") + (att.get(s) === "ns" ? "isns" : "") },
           avatar(s),
-          h("span", { class: "nm", text: nameOf(s), title: dropped ? "Dropped out" : nameOf(s) }),
+          nameEl(s, "nm", dropped ? "Dropped out" : null),
           h("span", { class: "pos " + posOf(s) }, posOf(s)),
           h("span", { class: "lvl" }, levelOf(s)),
           moveSelect(pr, s, t.kit, dropped),
@@ -926,7 +1136,7 @@ function renderDraft(pr, draft, pub, confirmed, status) {
       h("footer", { class: "kitfoot" }, h("span", null, "Average level"), h("b", null, avgs[i].toFixed(2))));
   })));
   if (unassigned.length) wrap.append(h("div", null, h("div", { class: "subhead" }, "Not on a team"),
-    h("ol", { class: "names" }, unassigned.map(s => h("li", null, h("span", { class: "pos " + posOf(s) }, posOf(s)), h("span", { class: "nm", text: nameOf(s) }), h("span", { class: "lvl" }, levelOf(s)), moveSelect(pr, s, null, false))))));
+    h("ol", { class: "names" }, unassigned.map(s => h("li", null, h("span", { class: "pos " + posOf(s) }, posOf(s)), nameEl(s, "nm"), h("span", { class: "lvl" }, levelOf(s)), moveSelect(pr, s, null, false))))));
   return wrap;
 }
 
@@ -950,7 +1160,7 @@ function renderAdmin(pr, status, confirmed) {
         ? h("button", { class: "btn small danger", type: "button", onclick: () => { S.confirming = null; act(() => S.db.collection("practices").doc(pr.id).set({ cancelled: true, at: Date.now() }), "Practice cancelled"); } }, "Confirm cancel")
         : h("button", { class: "btn small", type: "button", onclick: () => { S.confirming = cKey; render(true); } }, "Cancel practice")));
   }
-  if (status !== "done" && n >= 2) {
+  if (status !== "done" && n >= 2 && isPres()) {
     const tdoc = S.drafts[pr.id]; const ks = validKs(n); const curK = tdoc?.k;
     const seg = h("div", { class: "seg", role: "group", "aria-label": "Number of teams" }, [2, 3, 4].map(k =>
       h("button", { type: "button", "aria-pressed": curK === k ? "true" : "false", disabled: S.busy || !ks.includes(k) && !(n < 12 && k === 2),
@@ -961,6 +1171,7 @@ function renderAdmin(pr, status, confirmed) {
       n < 12 ? h("span", { class: "muted" }, "Under 12 players: teams will have fewer than 6.") : null));
   }
   if (status === "done" || status === "live") {
+    // Every tick saves straight away; the practice counts and no-show tallies on Members follow.
     const rec = S.log[pr.id];
     const done = status === "done";
     const cur = attMap(pr.id, confirmed, status);
@@ -971,10 +1182,11 @@ function renderAdmin(pr, status, confirmed) {
     const signed = new Set(confirmed.map(e => e.slug));
     const pool = new Set([...signed, ...cur.keys()]);
     const nNs = [...cur.values()].filter(v => v === "ns").length, nIn = [...pool].length - nNs;
+    // players already shown on a team card get their tick box there; list only the rest (walk-ins, or everyone if no teams)
     const onCards = new Set();
     const dr = S.drafts[pr.id];
-    const cardsShown = !!dr;
-    if (dr) dr.teams.forEach(t => t.players.forEach(s => { if (signed.has(s)) onCards.add(s); }));
+    const cardsShown = !!dr && (isPres() || !!S.teams[pr.id]);
+    if (cardsShown) dr.teams.forEach(t => t.players.forEach(s => { if (signed.has(s)) onCards.add(s); }));
     const rest = [...pool].filter(s => !onCards.has(s));
     box.append(h("div", { class: "row" }, h("span", { class: "tag" }, "Attendance"),
       h("span", { class: "muted" }, (done && rec ? "Saved automatically. " : done ? "Recording… " : "Recorded automatically when practice ends. ") + (cardsShown ? "Tick “No-show” next to anyone on the teams above who didn't come." : "Tick anyone who signed up but didn't show.")),
@@ -997,7 +1209,9 @@ function renderAdmin(pr, status, confirmed) {
   return box;
 }
 
-/* Attendance for one practice as slug -> "in" | "ns". */
+/* Attendance for one practice as slug -> "in" | "ns".
+   A final record (practice ended) lists everyone. Before that, a provisional record holds only no-shows ticked early
+   plus any walk-ins; when the practice ends it is completed with everyone else who was in, so "attended" counts only real practices. */
 function attMap(pid, confirmed, status) {
   const rec = S.log[pid], m = new Map();
   if (rec && rec.final !== false) { (rec.attendees || []).forEach(s => m.set(s, "in")); (rec.noShows || []).forEach(s => m.set(s, "ns")); return m; }
@@ -1019,18 +1233,14 @@ async function recordAttendance(pid, draft, final) {
     if (!dIn && !dNs) continue;
     if (!S.roster[s]) {
       if (!nextIn.has(s) && !nextNs.has(s)) continue;
-      names[s] = { name: S.walkNames?.[s] || nameOf(s) };
+      names[s] = { name: S.walkNames?.[s] || nameOf(s), removed: false };
       if (!S.info[s]) { info[s] = { pos: "MID", attended: 0, noShows: 0, isNew: true }; if (S.levels[s] == null) lvl[s] = 3; }
     }
     const cur = S.info[s] || {};
     info[s] = { ...(info[s] || {}), attended: Math.max(0, (cur.attended || 0) + dIn), noShows: Math.max(0, (cur.noShows || 0) + dNs) };
   }
   if (Object.keys(names).length) await S.db.collection("club").doc("roster").update({ players: names });
-  if (Object.keys(info).length) {
-    await setInfo(info);
-    const att = {}; for (const [s, v] of Object.entries(info)) if (typeof v.attended === "number") att[s] = v.attended;
-    if (Object.keys(att).length) await S.db.collection("club").doc("stats").update({ attended: att });
-  }
+  if (Object.keys(info).length) await setInfo(info);
   if (Object.keys(lvl).length) await S.db.collection("admin").doc("levels").update({ levels: lvl });
   await S.db.collection("admin/log/practices").doc(pid).set({ attendees: [...nextIn], noShows: [...nextNs], signedUp: entriesFor(pid).confirmed.length, final: !!final, recordedAt: Date.now() });
 }
@@ -1061,12 +1271,13 @@ function autoTeams() {
   const now = new Date();
   for (const pr of practiceList(now)) {
     const st = statusOf(pr, now);
+    // attendance is recorded automatically once a practice ends (everyone who was in counts as attended)
     if (st === "done" && (!S.log[pr.id] || S.log[pr.id].final === false) && !S.autoTried.has("att:" + pr.id)) {
       const { confirmed } = entriesFor(pr.id);
       S.autoTried.add("att:" + pr.id);
       if (confirmed.length || S.log[pr.id]) { act(() => recordAttendance(pr.id, attMap(pr.id, confirmed, "done"), true), `Attendance recorded for ${fmtLongDow.format(pr.start)}.`); return; }
     }
-    if ((st === "closed" || st === "live") && !S.teams[pr.id] && !S.drafts[pr.id] && !S.autoTried.has(pr.id) && entriesFor(pr.id).confirmed.length >= 2) {
+    if (isPres() && (st === "closed" || st === "live") && !S.teams[pr.id] && !S.drafts[pr.id] && !S.autoTried.has(pr.id) && entriesFor(pr.id).confirmed.length >= 2) {
       S.autoTried.add(pr.id);
       act(() => generateTeams(pr.id), "Sign-ups closed. Draft teams are ready to review and publish.");
       return;
@@ -1074,47 +1285,7 @@ function autoTeams() {
   }
 }
 
-/* ---------- attendance leaderboard (all members) ---------- */
-function renderLeaderboard() {
-  const wrap = h("div", { style: "display:grid;gap:12px" });
-  wrap.append(h("h2", { class: "section", style: "margin:0" }, "Attendance leaderboard"));
-  const rows = Object.entries(S.stats).filter(([, n]) => n > 0).map(([slug, n]) => ({ slug, n }))
-    .sort((a, b) => b.n - a.n || nameOf(a.slug).localeCompare(nameOf(b.slug)));
-  // standard competition ranking: ties share a rank (1, 2, 2, 4)
-  rows.forEach((r, i) => { r.rank = i && rows[i - 1].n === r.n ? rows[i - 1].rank : i + 1; });
-  const me = mySlug(), mine = rows.find(r => r.slug === me);
-  wrap.append(h("p", { class: "muted", style: "margin:0" }, rows.length
-    ? `Practices attended, counted when the board records attendance after each practice.` + (mine ? ` You're #${mine.rank} with ${mine.n}.` : me ? " Come to a practice to get on the board." : "")
-    : "No attendance recorded yet. The leaderboard fills in after the first practice."));
-  if (!rows.length) return wrap;
-  const medal = r => r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
-  wrap.append(h("div", { class: "tablewrap" }, h("table", null,
-    h("thead", null, h("tr", null, h("th", null, "#"), h("th", null, "Player"), h("th", { style: "text-align:right" }, "Practices"))),
-    h("tbody", null, rows.map(r => h("tr", { style: r.slug === me ? "font-weight:700;background:var(--accent-soft)" : null },
-      h("td", { class: "n", style: "text-align:left;width:40px" }, medal(r)),
-      h("td", null, h("div", { class: "who" }, avatar(r.slug), h("span", { text: nameOf(r.slug) }))),
-      h("td", { class: "n" }, r.n)))))));
-  return wrap;
-}
-/* Board only: keep the public leaderboard (club/stats) in step with the private attendance counts. */
-function autoSyncStats() {
-  if (!isBoard() || S.busy || !S.loaded.info || !S.loaded.stats || S.autoTried.has("stats")) return;
-  const diff = {};
-  for (const [slug, inf] of Object.entries(S.info)) if ((inf.attended || 0) !== (S.stats[slug] || 0)) diff[slug] = inf.attended || 0;
-  S.autoTried.add("stats");
-  if (Object.keys(diff).length) S.db.collection("club").doc("stats").update({ attended: diff }).catch(e => console.warn("stats", e));
-}
-
 /* ---------- roster (board only) ---------- */
-function accountCell(slug, name) {
-  const linked = !!(S.claims[slug]?.uid || uidFor(slug));
-  if (!linked) return h("span", { class: "muted" }, "Not linked");
-  const cKey = "unlink:" + slug;
-  return h("span", null, h("span", { class: "board" }, "Linked"), " ",
-    S.confirming === cKey
-      ? h("button", { class: "btn link", type: "button", style: "color:var(--danger)", disabled: S.busy, onclick: () => { S.confirming = null; act(() => unlink(slug), `${name} unlinked. They can pick their name again next time they sign in.`); } }, "Confirm unlink")
-      : h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.confirming = cKey; render(true); } }, "Unlink"));
-}
 function renderRoster() {
   const wrap = h("div", { style: "display:grid;gap:12px" });
   wrap.append(h("h2", { class: "section", style: "margin:0" }, "Members"));
@@ -1128,7 +1299,7 @@ function renderRoster() {
     const slug = slugify(name);
     if (S.roster[slug]) { toast(`${name} is already on the roster.`); return; }
     act(async () => {
-      await S.db.collection("club").doc("roster").update({ players: { [slug]: { name } } });
+      await S.db.collection("club").doc("roster").update({ players: { [slug]: { name, removed: false } } });
       await setInfo({ [slug]: { pos: nPos.value, attended: 0 } });
       await S.db.collection("admin").doc("levels").update({ levels: { [slug]: +nLvl.value } });
     }, `Added ${name}`);
@@ -1136,32 +1307,419 @@ function renderRoster() {
   wrap.append(h("div", { class: "panel" }, h("div", { class: "toolbar" }, h("span", { class: "tag", style: "font:700 10px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)" }, "Add player"), nName, nPos, nLvl, h("button", { class: "btn small primary", type: "button", onclick: addPlayer }, "Add"))));
   wrap.append(h("p", { class: "muted", style: "margin:0" }, "Levels (1–5) are visible only to board members and drive team balancing. Practice counts update when attendance is saved."));
   const tbody = h("tbody");
-  wrap.append(h("div", { class: "toolbar" }, filter, h("span", { class: "muted", id: "roster-count" })));
-  wrap.append(h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Player"), h("th", null, "Position"), h("th", null, "Level"), h("th", null, "Practices"), h("th", null, "No-shows"), h("th", null, "Google account"))), tbody)));
+  wrap.append(h("div", { class: "toolbar" }, filter, sortSwitch(), h("span", { class: "muted", id: "roster-count" })));
+  wrap.append(h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Player"), h("th", null, "Position"), h("th", null, "Level"), h("th", null, "Female"), h("th", null, "Practices"), h("th", null, "No-shows"), h("th", null, "Board"), h("th", null, "Their profile"))), tbody)));
   function drawRows() {
     const f = S.rosterFilter.toLowerCase();
-    // Roster members, plus anyone who signed up as a new player and isn't on the roster yet (tagged "New").
-    const people = { ...S.roster };
-    for (const d of Object.values(S.signups)) if (d.player && d.name && !people[d.player]) people[d.player] = { name: d.name, pending: true };
-    const rows = Object.entries(people).filter(([, p]) => p.name.toLowerCase().includes(f)).sort((a, b) => a[1].name.localeCompare(b[1].name));
-    const cnt = wrap.querySelector("#roster-count"); if (cnt) { const np = rows.filter(([, p]) => p.pending).length; cnt.textContent = `${rows.length} players` + (np ? ` · ${np} new (set a position or level to add to the roster)` : ""); }
+    const rows = Object.entries(S.roster).filter(([, p]) => p.name.toLowerCase().includes(f)).sort(memberOrder);
+    const cnt = wrap.querySelector("#roster-count"); if (cnt) cnt.textContent = `${rows.length} players`;
     tbody.replaceChildren(...rows.map(([slug, p]) => {
       const inf = S.info[slug] || {};
+      const fem = h("input", { type: "checkbox", class: "fembox", id: "fem-" + slug, "aria-label": `${p.name} is a woman`, disabled: S.busy });
+      fem.checked = isFemale(slug);
+      fem.onchange = () => act(() => setInfo({ [slug]: { female: fem.checked } }), fem.checked ? `${p.name} marked as female` : `${p.name} unmarked`);
+      const theirs = profileOf(slug, pf => profPositions(pf).length || pf.notes || pf.selfRating);
       const pos = h("select", { "aria-label": "Position for " + p.name, id: "pos-" + slug }, ["GK", "DEF", "MID", "FWD"].map(x => h("option", { value: x, selected: x === inf.pos }, x)));
-      const toRoster = () => p.pending ? S.db.collection("club").doc("roster").update({ players: { [slug]: { name: p.name } } }) : null;
-      pos.onchange = () => act(async () => { await toRoster(); await setInfo({ [slug]: { pos: pos.value } }); }, p.pending ? `${p.name} added to the roster` : "Position saved");
+      pos.onchange = () => act(() => setInfo({ [slug]: { pos: pos.value } }), "Position saved");
       const lv = h("select", { "aria-label": "Level for " + p.name, id: "lvl-" + slug }, LEVELS.map(x => h("option", { value: x, selected: x === levelOf(slug) }, x)));
-      lv.onchange = () => act(async () => { await toRoster(); await S.db.collection("admin").doc("levels").update({ levels: { [slug]: +lv.value } }); }, p.pending ? `${p.name} added to the roster` : "Level saved");
-      const hasPhoto = !!S.photos[slug];
+      lv.onchange = () => act(() => S.db.collection("admin").doc("levels").update({ levels: { [slug]: +lv.value } }), "Level saved");
+      const hasPh = !!photoData(slug);
       const photoBtns = h("span", { class: "photobtns" },
-        h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, hasPhoto ? "Change photo" : "Add photo"),
-        hasPhoto ? h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => act(() => setPhoto(slug, null), "Photo removed") }, "Remove") : null);
-      return h("tr", null, h("td", null, h("div", { class: "who" }, avatar(slug, "av md"), h("span", { text: p.name }), p.pending ? h("span", { class: "board", title: "Signed up as a new player. Set a position or level to add them to the roster." }, "New") : null, photoBtns)), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, accountCell(slug, p.name)));
+        h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.photoFor = slug; document.getElementById("photo-input").click(); } }, hasPh ? "Change photo" : "Add photo"),
+        hasPh ? h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => act(() => setPhoto(slug, null), "Photo removed") }, "Remove") : null);
+      let nameCell;
+      if (S.editName === slug) {
+        const inp = h("input", { type: "text", id: "edit-name-" + slug, class: "editname", value: p.name, maxlength: "60", "aria-label": "New name for " + p.name });
+        const save = () => {
+          const v = cleanName(inp.value);
+          if (!v) { toast("The name can't be empty."); return; }
+          if (v === p.name) { S.editName = null; render(true); return; }
+          if (Object.entries(S.roster).some(([k, o]) => k !== slug && o.name.toLowerCase() === v.toLowerCase())) { toast(`${v} is already on the roster.`); return; }
+          S.editName = null;
+          act(() => S.db.collection("club").doc("roster").update({ players: { [slug]: { name: v } } }), `Renamed to ${v}`);
+        };
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") save(); if (e.key === "Escape") { S.editName = null; render(true); } });
+        nameCell = h("div", { class: "who" }, avatar(slug, "av md"), inp,
+          h("button", { class: "btn small primary", type: "button", disabled: S.busy, onclick: save }, "Save"),
+          h("button", { class: "btn small", type: "button", onclick: () => { S.editName = null; render(true); } }, "Cancel"));
+        setTimeout(() => { const el = document.getElementById("edit-name-" + slug); if (el && document.activeElement !== el) { el.focus(); el.select(); } }, 0);
+      } else if (S.confirmDel === slug) {
+        nameCell = h("div", { class: "who delask" }, avatar(slug, "av md"),
+          h("span", null, "Delete ", h("strong", { text: p.name }), "? Their sign-ups and account link are cleared too."),
+          h("button", { class: "btn small danger", type: "button", disabled: S.busy, onclick: () => { S.confirmDel = null; act(() => deletePlayer(slug), `Deleted ${p.name}`); } }, "Delete"),
+          h("button", { class: "btn small", type: "button", onclick: () => { S.confirmDel = null; render(true); } }, "Cancel"));
+      } else {
+        const isMe = slug === mySlug();
+        nameCell = h("div", { class: "who" }, avatar(slug, "av md"), nameEl(slug, ""), photoBtns,
+          h("span", { class: "photobtns" },
+            h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.editName = slug; S.confirmDel = null; render(true); } }, "Edit name"),
+            isMe ? null : h("button", { class: "btn link dangerlink", type: "button", disabled: S.busy, onclick: () => { S.confirmDel = slug; S.editName = null; render(true); } }, "Delete")));
+      }
+      return h("tr", null, h("td", null, nameCell), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "c" }, fem), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, inf.board ? h("span", { class: "board", text: inf.board }) : null),
+        h("td", { class: "wrapcell" }, theirs ? [profPositions(theirs).length ? h("span", { class: "picked" }, "Plays " + profPositions(theirs).map(p => POS_WORD[p]).join(", ")) : null, SELF_RATINGS[theirs.selfRating - 1] ? h("span", { class: "picked" }, "Self-rated: " + SELF_RATINGS[theirs.selfRating - 1]) : null, theirs.notes ? h("span", { class: "pnotes", text: theirs.notes }) : null] : h("span", { class: "muted" }, "—")));
     }));
   }
   drawRows();
   return wrap;
 }
+
+/* ---------- tournaments (everyone; board edits) ----------
+   tourn/{tid} = { name, dates, status: "tbc"|"confirmed"|"finished", signups: bool, order, info, tabs: { teams, flight, housing, weekend, games },
+                   closed, selected: { slug: true } }   — members read, board writes.
+   Member sign-ups live in each member's own doc: signups/{uid}.tourn[tid] = { ts, paid }.
+   Text fields use a tiny format: "- " bullet, "# " heading, **bold**, links become clickable. */
+const TRIP_TABS = [["teams", "Teams"], ["flight", "Flight info"], ["housing", "Housing"], ["weekend", "Weekend schedule"], ["games", "Tournament schedule"]];
+const T_STATUS = { tbc: "TBC", confirmed: "Confirmed", finished: "Finished" };
+function richInline(s) {
+  return s.split(/(\*\*[^*]+\*\*|https?:\/\/[^\s\]\)]+)/).filter(Boolean).map(part => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) return h("strong", { text: part.slice(2, -2) });
+    if (/^https?:\/\//.test(part)) return h("a", { href: part, target: "_blank", rel: "noopener noreferrer", text: part });
+    return document.createTextNode(part);
+  });
+}
+function rich(text) {
+  const out = []; let list = null;
+  for (const raw of String(text || "").split("\n")) {
+    const t = raw.trim();
+    if (!t) { list = null; continue; }
+    const m = /^[-*•]\s+(.*)$/.exec(t);
+    if (m) { if (!list) { list = h("ul", { class: "tlist" }); out.push(list); } list.append(h("li", null, ...richInline(m[1]))); continue; }
+    list = null;
+    if (t.startsWith("#")) out.push(h("h4", { class: "rh" }, ...richInline(t.replace(/^#+\s*/, ""))));
+    else out.push(h("p", null, ...richInline(t)));
+  }
+  return out;
+}
+function tournList() {
+  return Object.entries(S.tourns || {}).filter(([, t]) => t && t.name && !t.deleted)
+    .map(([id, t]) => ({ id, ...t })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
+}
+function tEntries(tid) {
+  const seen = new Map();
+  for (const [key, d] of Object.entries(S.signups)) {
+    const t = d.tourn?.[tid]; if (!t || !d.player || seen.has(d.player)) continue;
+    seen.set(d.player, { key, slug: d.player, ts: t.ts || 0, paid: !!t.paid });
+  }
+  return [...seen.values()].sort((a, b) => a.ts - b.ts);
+}
+const fmtSignedUp = new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+async function tSignUp(tid, paid) { await writeSignup(S.uid, d => { d.tourn = { ...(d.tourn || {}), [tid]: { ts: d.tourn?.[tid]?.ts || Date.now(), paid } }; }); }
+async function tWithdraw(tid) { await writeSignup(S.uid, d => { if (d.tourn) delete d.tourn[tid]; }); }
+async function tSetState(tid, patch) { await S.db.collection("tourn").doc(tid).update(patch); }
+function askDeposit(tid) {
+  const dlg = h("dialog", { class: "modal", "aria-labelledby": "dep-q" },
+    h("p", { id: "dep-q", class: "mq" }, "Did you pay your deposit to Petros?"),
+    h("p", { class: "muted small", style: "margin:0" }, "The deposit is $35, refundable if you're not selected."),
+    h("div", { class: "toolbar", style: "justify-content:flex-end" },
+      h("button", { class: "btn", type: "button", onclick: () => { dlg.close(); act(() => tSignUp(tid, false), "You're signed up. Remember to pay your deposit to Petros."); } }, "No"),
+      h("button", { class: "btn primary", type: "button", onclick: () => { dlg.close(); act(() => tSignUp(tid, true), "You're signed up!"); } }, "Yes")));
+  dlg.addEventListener("close", () => dlg.remove());
+  document.body.append(dlg); dlg.showModal();
+}
+function tPosText(slug) {
+  let p = profPositions(profileOf(slug, pf => profPositions(pf).length));
+  if (!p.length && S.directory?.[slug]?.positions?.length) p = S.directory[slug].positions;
+  if (!p.length && POS_WORD[S.info[slug]?.pos]) p = [S.info[slug].pos];
+  return p.map(x => POS_WORD[x]).join(", ");
+}
+function renderTripTabs(t) {
+  const [curId] = TRIP_TABS.find(([id]) => id === S.tripTab) || TRIP_TABS[0];
+  const body = t.tabs?.[curId];
+  return h("section", { class: "panel tinfo" },
+    h("div", { class: "subtabs", role: "tablist", "aria-label": "Trip info" }, TRIP_TABS.map(([id, label]) =>
+      h("button", { type: "button", role: "tab", "aria-selected": id === curId ? "true" : "false", onclick: () => { S.tripTab = id; render(true); } }, label))),
+    h("div", { class: "tbody", role: "tabpanel" }, ...(body && body.trim() ? rich(body) : [h("p", { class: "muted" }, "TBD")])));
+}
+/* board editor: drafts live in S.tEdit so live updates never wipe what's being typed */
+function startEdit(t) {
+  S.tEdit = { id: t.id, isNew: !!t.isNew, name: t.name || "", dates: t.dates || "", status: t.status || "tbc", signups: !!t.signups, info: t.info || "",
+    tabs: Object.fromEntries(TRIP_TABS.map(([id]) => [id, t.tabs?.[id] || ""])), confirmDel: false };
+  S.tourn = t.id; render(true);
+}
+async function saveEdit() {
+  const e = S.tEdit;
+  const data = { name: cleanName(e.name) || "Untitled", dates: e.dates.trim(), status: e.status, signups: e.signups, info: e.info, tabs: e.tabs, updatedAt: Date.now() };
+  if (e.isNew) data.order = Math.max(0, ...tournList().map(x => x.order ?? 0)) + 1;
+  await tSetState(e.id, data);
+  S.tEdit = null;
+}
+function renderEditor() {
+  const e = S.tEdit;
+  const field = (label, el, hint) => h("label", { class: "efield" }, h("span", { class: "fk" }, label), el, hint ? h("span", { class: "muted small" }, hint) : null);
+  const inp = (key, attrs = {}) => { const x = h("input", { type: "text", id: "te-" + key, value: e[key], ...attrs }); x.addEventListener("input", () => { e[key] = x.value; }); return x; };
+  const area = (getV, setV, id, rows) => { const x = h("textarea", { id, rows: String(rows) }); x.value = getV(); x.addEventListener("input", () => setV(x.value)); return x; };
+  const status = h("select", { id: "te-status" }, Object.entries(T_STATUS).map(([v, l]) => h("option", { value: v, selected: v === e.status }, l)));
+  status.onchange = () => { e.status = status.value; };
+  const su = h("input", { type: "checkbox", id: "te-signups" }); su.checked = e.signups; su.onchange = () => { e.signups = su.checked; };
+  return h("section", { class: "panel tinfo teditor", style: "justify-items:stretch" },
+    h("h2", { class: "ptitle", style: "margin:0" }, e.isNew ? "New tournament" : "Edit tournament"),
+    h("div", { class: "erow" }, field("Name", inp("name", { maxlength: "40" })), field("Dates", inp("dates", { maxlength: "40", placeholder: "e.g. ~Feb 20–21, 2027" })), field("Status", status)),
+    h("label", { class: "femself", style: "color:var(--ink)" }, su, "Members sign up on this page (with the deposit question)"),
+    field("Description", area(() => e.info, v => { e.info = v; }, "te-info", 6), "Shown to everyone. Tips: start a line with “- ” for a bullet or “# ” for a heading, wrap text in **double stars** for bold. Links become clickable."),
+    ...TRIP_TABS.map(([id, label]) => field(label, area(() => e.tabs[id], v => { e.tabs[id] = v; }, "te-tab-" + id, id === "weekend" || id === "games" ? 8 : 4), id === "teams" ? "Trip tabs show to selected players once sign-ups close, and to everyone once the tournament is finished. Leave a tab empty to show “TBD”." : null)),
+    h("div", { class: "toolbar", style: "justify-content:space-between" },
+      e.isNew ? h("span") : e.confirmDel
+        ? h("span", { class: "toolbar" }, h("span", null, "Delete this tournament?"),
+            h("button", { class: "btn small danger", type: "button", disabled: S.busy, onclick: () => { const id = e.id; S.tEdit = null; S.tourn = null; act(() => tSetState(id, { deleted: true }), "Tournament deleted"); } }, "Delete"),
+            h("button", { class: "btn small", type: "button", onclick: () => { e.confirmDel = false; render(true); } }, "Keep"))
+        : h("button", { class: "btn small danger", type: "button", onclick: () => { e.confirmDel = true; render(true); } }, "Delete tournament"),
+      h("span", { class: "toolbar" },
+        h("button", { class: "btn", type: "button", onclick: () => { if (e.isNew) S.tourn = null; S.tEdit = null; render(true); } }, "Cancel"),
+        h("button", { class: "btn primary", type: "button", disabled: S.busy, onclick: () => act(saveEdit, "Tournament saved") }, "Save"))));
+}
+function renderTournament(t) {
+  const st = t, entries = tEntries(t.id), me = mySlug(), mine = me ? entries.find(e => e.slug === me) : null;
+  const selected = st.selected || {}, nSel = Object.values(selected).filter(Boolean).length;
+  const finished = t.status === "finished", useSignups = !!t.signups && !finished;
+  const out = [];
+  const title = `${t.name}${t.dates ? " · " + t.dates : ""}${t.status === "tbc" ? " (TBC)" : ""}`;
+  const card = h("section", { class: "panel tinfo" },
+    h("div", { class: "lhead", style: "width:100%" }, h("h2", { class: "ptitle", style: "margin:0", text: title }),
+      board() ? h("button", { class: "btn small", type: "button", onclick: () => startEdit(t) }, "Edit") : null));
+  if (finished) card.append(h("p", { class: "muted" }, "This tournament has finished."));
+  if (!finished && !(useSignups && st.closed)) card.append(...(t.info && t.info.trim() ? rich(t.info) : [h("p", { class: "muted" }, "Details will be posted here.")]));
+  if (useSignups) {
+    if (!st.closed) {
+      if (!me) card.append(h("p", { class: "muted" }, "Pick your name at the top of the page first, then sign up here."));
+      else if (!mine) card.append(h("button", { class: "btn primary", type: "button", disabled: S.busy, onclick: () => askDeposit(t.id) }, "Sign up"));
+      else card.append(h("div", { class: "tstatus" },
+        h("span", { class: "pill open" }, "You're signed up"),
+        h("span", { class: "muted small" }, fmtSignedUp.format(new Date(mine.ts))),
+        mine.paid ? h("span", { class: "muted small" }, "· Deposit paid") : h("span", { class: "ns" }, "Deposit not paid yet – pay Petros"),
+        mine.paid ? null : h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => tSignUp(t.id, true), "Thanks! Deposit marked as paid.") }, "I've paid now"),
+        h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => tWithdraw(t.id), "You've withdrawn") }, "Withdraw")));
+    } else if (me && selected[me]) card.append(h("p", { class: "tsel" }, `🎉 You've been selected for ${t.name}! Trip details are below.`));
+    else card.append(h("p", { class: "muted" }, mine ? "Sign-ups are closed. You're on the list. If you're selected, trip details will appear here." : "Sign-ups are closed."));
+  }
+  out.push(card);
+
+  // trip tabs: everyone once finished; otherwise selected players after close (board always, to preview)
+  const showTrip = finished || (useSignups && st.closed && me && selected[me]) || board();
+  if (showTrip) {
+    if (board() && !finished && !(me && selected[me])) out.push(h("h2", { class: "section" }, useSignups ? "Trip info · what selected players see" : "Trip info · shown to everyone once finished"));
+    out.push(renderTripTabs(t));
+  }
+
+  if (board() && useSignups) {
+    const head = h("div", { class: "lhead" },
+      h("h2", { class: "ptitle", style: "margin:0" }, `Sign-ups (${entries.length})`),
+      h("div", { class: "toolbar" },
+        st.closed ? h("span", { class: "muted small" }, `${nSel} selected`) : null,
+        st.closed
+          ? h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => act(() => tSetState(t.id, { closed: false }), "Sign-ups reopened") }, "Reopen sign-ups")
+          : h("button", { class: "btn small danger", type: "button", disabled: S.busy, onclick: () => act(() => tSetState(t.id, { closed: true }), "Sign-ups closed. Tick who's selected to go.") }, "Close signups")));
+    const rows = entries.map(e => {
+      const sel = h("input", { type: "checkbox", class: "fembox", "aria-label": `Select ${nameOf(e.slug)} to go`, disabled: S.busy });
+      sel.checked = !!selected[e.slug];
+      sel.onchange = () => act(() => tSetState(t.id, { selected: { ...selected, [e.slug]: sel.checked } }), sel.checked ? `${nameOf(e.slug)} selected` : `${nameOf(e.slug)} unselected`);
+      return h("tr", null,
+        st.closed ? h("td", { class: "c" }, sel) : null,
+        h("td", null, h("div", { class: "who" }, avatar(e.slug, "av md"), nameEl(e.slug, ""))),
+        h("td", null, tPosText(e.slug) || h("span", { class: "muted" }, "—")),
+        h("td", { class: "n" }, levelOf(e.slug)),
+        h("td", { class: "c" }, isFemale(e.slug) ? h("span", { class: "femtag" }, "Female") : ""),
+        h("td", { class: "n" }, S.info[e.slug]?.attended || 0),
+        h("td", null, e.paid ? "Paid" : h("span", { class: "ns" }, "Not paid")),
+        h("td", { class: "when" }, e.ts ? fmtSignedUp.format(new Date(e.ts)) : "—"));
+    });
+    out.push(h("section", { class: "panel tinfo", style: "justify-items:stretch" }, head,
+      st.closed ? h("p", { class: "muted small", style: "margin:0" }, "Tick the players selected to go. They'll see the trip info straight away.") : null,
+      entries.length
+        ? h("div", { class: "tablewrap" }, h("table", null,
+            h("thead", null, h("tr", null, st.closed ? h("th", null, "Selected") : null, h("th", null, "Player"), h("th", null, "Position"), h("th", null, "Level"), h("th", null, "Female"), h("th", null, "Practices"), h("th", null, "Deposit"), h("th", null, "Signed up"))),
+            h("tbody", null, rows)))
+        : h("p", { class: "muted", style: "margin:0" }, "No one has signed up yet.")));
+  }
+  return out;
+}
+function renderTournaments() {
+  const list = tournList();
+  if (S.tEdit && !board()) S.tEdit = null;
+  const editing = S.tEdit;
+  const sel = editing ? null : (list.find(t => t.id === S.tourn) || list.find(t => t.signups && t.status !== "finished") || list[0]);
+  const wrap = h("div", { style: "display:grid;gap:12px" });
+  wrap.append(h("div", { class: "lhead" }, h("h2", { class: "section", style: "margin:0" }, "Tournaments"),
+    board() && !editing ? h("button", { class: "btn small", type: "button", onclick: () => startEdit({ id: "t-" + Date.now().toString(36), isNew: true, status: "tbc", signups: true }) }, "+ Add tournament") : null));
+  if (!S.loaded.tourns) { wrap.append(h("p", { class: "muted" }, "Loading…")); return wrap; }
+  if (list.length) wrap.append(h("div", { class: "tgrid", role: "tablist", "aria-label": "Tournaments" }, list.map(t =>
+    h("button", { type: "button", class: "tcard", role: "tab", "aria-selected": (editing ? editing.id === t.id : t === sel) ? "true" : "false", disabled: !!editing, onclick: () => { S.tourn = t.id; render(true); } },
+      h("span", { class: "tname", text: t.name }),
+      h("span", { class: "tdates", text: t.dates || "" }),
+      t.status === "finished" ? h("span", { class: "tbc" }, "FINISHED") : t.status === "tbc" ? h("span", { class: "tbc" }, "TBC") : null))));
+  if (editing) wrap.append(renderEditor());
+  else if (sel) wrap.append(...renderTournament(sel));
+  else wrap.append(h("p", { class: "muted" }, "No tournaments yet."));
+  return wrap;
+}
+
+/* ---------- player page (board only): click any name in the board view ---------- */
+function nameEl(slug, cls, title) {
+  const nm = nameOf(slug);
+  if (!board()) return h("span", { class: cls, text: nm, title: title || nm });
+  return h("button", { type: "button", class: (cls ? cls + " " : "") + "namelink", title: title || `Open ${nm}'s profile`, text: nm,
+    onclick: e => { e.stopPropagation(); openPlayer(slug); } });
+}
+function openPlayer(slug) {
+  if (S.tab !== "player") S.playerBack = S.tab;
+  S.viewPlayer = slug; S.tab = "player"; S.editName = null; S.confirmDel = null;
+  render(true); window.scrollTo({ top: 0 });
+}
+function renderPlayerPage(slug) {
+  const p = S.rosterAll?.[slug] || S.roster[slug] || { name: nameOf(slug) };
+  const inf = S.info[slug] || {};
+  const prof = profileOf(slug) || {};
+  const back = () => { S.tab = S.playerBack && S.playerBack !== "player" ? S.playerBack : "roster"; S.viewPlayer = null; render(true); };
+  const wrap = h("div", { class: "profile" });
+  wrap.append(h("div", { class: "toolbar" }, h("button", { class: "btn small", type: "button", onclick: back }, S.playerBack === "practices" ? "← Back to practices" : "← Back to Members")));
+
+  const fact = (k, v) => h("div", { class: "fact" }, h("span", { class: "fk" }, k), h("span", { class: "fv" }, v));
+  const dash = h("span", { class: "muted" }, "—");
+  const linked = !!(S.claims[slug]?.uid || uidFor(slug));
+  const uKey = "unlink:" + slug;
+  wrap.append(h("section", { class: "panel pcard" },
+    h("div", { class: "prow" }, avatar(slug, "av xl"),
+      h("div", { class: "pcol" },
+        h("h2", { class: "ptitle", style: "margin:0", text: p.name }),
+        h("div", { class: "toolbar" },
+          inf.board ? h("span", { class: "board", text: inf.board }) : null,
+          isFemale(slug) ? h("span", { class: "femtag" }, "Female") : null,
+          p.removed ? h("span", { class: "ns" }, "Deleted") : null),
+        linked
+          ? h("div", { class: "toolbar" }, h("span", { class: "muted small" }, "Linked to their Google account."),
+              S.confirming === uKey
+                ? h("button", { class: "btn small danger", type: "button", disabled: S.busy, onclick: () => { S.confirming = null; act(() => unlink(slug), `${p.name} unlinked. They can pick their name again next time they sign in.`); } }, "Confirm unlink")
+                : h("button", { class: "btn small", type: "button", disabled: S.busy, onclick: () => { S.confirming = uKey; render(true); } }, "Unlink account"))
+          : h("span", { class: "muted small" }, "Hasn't linked a Google account on this page yet.")))));
+
+  const posList = profPositions(prof).map(x => POS_WORD[x]).join(", ");
+  const rating = SELF_RATINGS[prof.selfRating - 1];
+  const fmtAt = t => new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(t));
+  wrap.append(h("section", { class: "panel pcard" },
+    h("h2", { class: "ptitle" }, "Their profile"),
+    profileOf(slug)
+      ? h("div", { class: "facts" },
+          fact("Position(s)", posList || dash),
+          fact("Self-rated", rating || dash),
+          fact("Female (their answer)", typeof prof.female === "boolean" ? (prof.female ? "Yes" : "No") : dash),
+          fact("Feel free to be more specific", prof.notes ? h("span", { class: "pnotes", style: "font-size:14px;color:var(--ink)", text: prof.notes }) : dash),
+          prof.updatedAt ? fact("Last updated", fmtAt(prof.updatedAt)) : null)
+      : h("p", { class: "muted", style: "margin:0" }, "They haven't filled out My Profile yet.")));
+
+  wrap.append(h("section", { class: "panel pcard" },
+    h("h2", { class: "ptitle" }, "Board info"),
+    h("div", { class: "facts" },
+      fact("Level", S.levels[slug] == null ? h("span", null, `${levelOf(slug)} `, h("span", { class: "muted" }, "(unset)")) : String(levelOf(slug))),
+      fact("Board position setting", POS_WORD[inf.pos] || dash),
+      fact("Practices attended", String(inf.attended || 0)),
+      fact("No-shows", inf.noShows ? h("span", { class: "ns" }, inf.noShows) : "0")),
+    h("span", { class: "muted small" }, "Edit these on the Members page.")));
+
+  const ids = Object.keys(S.log).sort().reverse().filter(id => (S.log[id].attendees || []).includes(slug) || (S.log[id].noShows || []).includes(slug));
+  const fmtDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+  const upcoming = practiceList(new Date()).filter(pr => pr.end > new Date() && !S.cancelled[pr.id] && entriesFor(pr.id).all.some(e => e.slug === slug));
+  wrap.append(h("section", { class: "panel pcard" },
+    h("h2", { class: "ptitle" }, "Practices"),
+    upcoming.length ? h("p", { style: "margin:0" }, "Signed up for: ", upcoming.map(pr => {
+      const { waitlist } = entriesFor(pr.id); const wl = waitlist.some(e => e.slug === slug);
+      return fmtLongDow.format(pr.start) + (wl ? " (waitlist)" : "");
+    }).join(", ")) : h("p", { class: "muted", style: "margin:0" }, "Not signed up for any upcoming practice."),
+    ids.length
+      ? h("ul", { class: "hist" }, ids.map(id => { const [y, m, d] = id.split("-").map(Number); const ns = (S.log[id].noShows || []).includes(slug);
+          return h("li", null, h("span", null, fmtDate.format(new Date(Date.UTC(y, m - 1, d)))), ns ? h("span", { class: "ns" }, "No-show") : h("span", { class: "muted" }, S.log[id].final === false ? "Walk-in (not played yet)" : "Attended")); }))
+      : h("p", { class: "muted", style: "margin:0" }, "No recorded practices yet.")));
+  return wrap;
+}
+
+/* ---------- members directory (everyone) ----------
+   club/directory holds ONLY what members may see: positions, female, practices attended. Never levels, no-shows or notes.
+   A board member's open page rebuilds it from the board-only data whenever that data changes. */
+function buildDirectory() {
+  const out = {};
+  for (const slug of Object.keys(S.roster)) {
+    const inf = S.info[slug] || {};
+    let positions = profPositions(profileOf(slug, pf => profPositions(pf).length));
+    if (!positions.length && POS_WORD[inf.pos]) positions = [inf.pos];
+    out[slug] = { positions, female: isFemale(slug), attended: inf.attended || 0 };
+  }
+  return out;
+}
+const stableJson = o => JSON.stringify(Object.keys(o).sort().map(k => [k, (o[k]?.positions || []).join("|"), !!o[k]?.female, o[k]?.attended || 0]));
+let dirT;
+function syncDirectory() {
+  if (!S.admin || !S.db || S.busy) return;
+  if (!(S.loaded.roster && S.loaded.info && S.loaded.allProfiles && S.loaded.directory)) return;
+  clearTimeout(dirT);
+  dirT = setTimeout(async () => {
+    const next = buildDirectory();
+    if (stableJson(next) === stableJson(S.directory || {})) return;
+    try { await S.db.collection("club").doc("directory").set({ players: next, updatedAt: Date.now() }); }
+    catch (e) { console.warn("directory", e); }
+  }, 1500);
+}
+function renderDirectory() {
+  const wrap = h("div", { style: "display:grid;gap:12px" });
+  wrap.append(h("h2", { class: "section", style: "margin:0" }, "Members"));
+  const filter = h("input", { type: "text", id: "dir-filter", placeholder: "Filter by name", "aria-label": "Filter members", value: S.dirFilter || "" });
+  const cnt = h("span", { class: "muted" });
+  const tbody = h("tbody");
+  wrap.append(h("div", { class: "toolbar" }, filter, sortSwitch(), cnt));
+  wrap.append(h("div", { class: "tablewrap" }, h("table", null,
+    h("thead", null, h("tr", null, h("th", null, "Player"), h("th", null, "Position(s)"), h("th", null, "Female"), h("th", null, "Practices"))), tbody)));
+  const me = mySlug(), mine = S.myProfile;
+  const draw = () => {
+    const f = (S.dirFilter || "").toLowerCase();
+    const rows = Object.entries(S.roster).filter(([, p]) => p.name.toLowerCase().includes(f)).sort(memberOrder);
+    cnt.textContent = `${rows.length} members`;
+    tbody.replaceChildren(...rows.map(([slug, p]) => {
+      const d = { ...(S.directory?.[slug] || {}) };
+      if (slug === me && mine) { if (profPositions(mine).length) d.positions = profPositions(mine); if (typeof mine.female === "boolean" && typeof d.female !== "boolean") d.female = mine.female; }
+      const pos = (d.positions || []).filter(x => POS_WORD[x]).map(x => POS_WORD[x]).join(", ");
+      return h("tr", null,
+        h("td", null, h("div", { class: "who" }, avatar(slug, "av md"), h("span", { text: p.name }))),
+        h("td", null, pos || h("span", { class: "muted" }, "—")),
+        h("td", { class: "c" }, d.female ? h("span", { class: "femtag" }, "Female") : ""),
+        h("td", { class: "n" }, d.attended || 0));
+    }));
+  };
+  filter.addEventListener("input", () => { S.dirFilter = filter.value; draw(); });
+  draw();
+  return wrap;
+}
+
+/* ---------- one-time data import (board only; run from the browser console as cbsfc.importData({...})) ---------- */
+async function importData(d) {
+  if (!isBoard()) throw new Error("Board members only");
+  const db = S.db, done = [];
+  if (d.roster) { await db.collection("club").doc("roster").update({ players: d.roster }); done.push(`roster: ${Object.keys(d.roster).length}`); }
+  if (d.info) { await db.collection("admin").doc("players").update({ players: d.info }); done.push(`board info: ${Object.keys(d.info).length}`); }
+  if (d.levels) { await db.collection("admin").doc("levels").update({ levels: d.levels }); done.push(`levels: ${Object.keys(d.levels).length}`); }
+  for (const [id, v] of Object.entries(d.log || {})) await db.collection("admin/log/practices").doc(id).set(v);
+  if (d.log) done.push(`attendance log: ${Object.keys(d.log).length}`);
+  for (const [id, v] of Object.entries(d.tourn || {})) await db.collection("tourn").doc(id).set(v);
+  if (d.tourn) done.push(`tournaments: ${Object.keys(d.tourn).length}`);
+  if (d.config) { await db.collection("config").doc("board").update(d.config); done.push("board config"); }
+  // People who linked themselves as new players before the roster arrived: move them onto their roster name.
+  if (d.roster) {
+    const byName = new Map(Object.entries(d.roster).map(([s, p]) => [slugify(p.name), s]));
+    for (const [uid, sd] of Object.entries(S.signups)) {
+      if (!sd.player || !sd.player.startsWith("new-") || !sd.name) continue;
+      const target = byName.get(slugify(sd.name));
+      if (!target || (S.claims[target] && S.claims[target].uid !== uid)) continue;
+      const old = sd.player, nd = structuredClone(sd);
+      nd.player = target; delete nd.name; delete nd.isNew; delete nd.avatar; delete nd.photo;
+      const b = writeBatch(S.fs);
+      b.set(doc(S.fs, "signups", uid), nd);
+      b.set(doc(S.fs, "claims", target), { uid, at: Date.now() });
+      if (S.claims[old]) b.delete(doc(S.fs, "claims", old));
+      if (S.photos[old] && !S.photos[target]) { b.set(doc(S.fs, "photos", target), S.photos[old]); b.delete(doc(S.fs, "photos", old)); }
+      b.set(doc(S.fs, "club", "roster"), { players: { [old]: { removed: true } } }, { merge: true });
+      await b.commit();
+      done.push(`relinked ${sd.name}: ${old} → ${target}`);
+    }
+  }
+  return done;
+}
+window.cbsfc = { importData, state: S };
 
 /* ---------- boot ---------- */
 function watch(ref, key, onData) {
@@ -1175,10 +1733,11 @@ function watch(ref, key, onData) {
 function collMap(snap) { const o = {}; for (const d of snap.docs) o[d.id] = d.data(); return o; }
 
 let adminStarted = false;
-function markAdminLoaded() { S.loaded.levels = true; S.loaded.info = true; S.loaded.drafts = true; S.loaded.log = true; }
+function markAdminLoaded() { for (const k of ["levels", "info", "drafts", "log", "allProfiles"]) S.loaded[k] = true; }
 function startAdmin() {
   if (adminStarted) return; adminStarted = true;
   const db = S.db;
+  watch(db.collection("profiles"), "allProfiles", s => { S.allProfiles = collMap(s); });
   watch(db.collection("admin").doc("levels"), "levels", s => { S.levelsExists = s.exists; S.levels = s.data()?.levels || {}; });
   watch(db.collection("admin").doc("players"), "info", s => { S.infoExists = s.exists; S.info = s.data()?.players || {}; });
   watch(db.collection("admin/drafts/teams"), "drafts", s => { S.drafts = collMap(s); });
@@ -1186,41 +1745,40 @@ function startAdmin() {
 }
 function startListeners() {
   const db = S.db;
-  watch(db.collection("club").doc("roster"), "roster", s => { S.rosterExists = s.exists; S.roster = s.data()?.players || {}; });
+  // Board check first: config/board is readable only by people on it, so a permission error simply means "member".
+  db.collection("config").doc("board").onSnapshot(s => {
+    S.boardCfg = s.data() || {};
+    const emails = (S.boardCfg.emails || []).map(x => String(x).trim().toLowerCase());
+    S.admin = emails.includes(myEmail()); S.loaded.board = true;
+    if (S.admin) startAdmin(); else markAdminLoaded();
+    render();
+  }, () => { S.admin = false; S.boardCfg = {}; S.loaded.board = true; markAdminLoaded(); render(); });
+  watch(db.collection("club").doc("roster"), "roster", s => { S.rosterExists = s.exists; S.rosterAll = s.data()?.players || {}; S.roster = Object.fromEntries(Object.entries(S.rosterAll).filter(([, p]) => p && p.name && !p.removed)); });
   watch(db.collection("signups"), "signups", s => { S.signups = collMap(s); });
   watch(db.collection("teams"), "teams", s => { S.teams = collMap(s); });
+  watch(db.collection("tourn"), "tourns", s => { S.tourns = collMap(s); });
+  watch(db.collection("club").doc("directory"), "directory", s => { S.directory = s.data()?.players || {}; });
   watch(db.collection("practices"), "practices", s => { const m = collMap(s); S.cancelled = {}; for (const [k, v] of Object.entries(m)) if (v.cancelled) S.cancelled[k] = true; });
   watch(db.collection("photos"), "photos", s => { S.photos = collMap(s); });
   watch(db.collection("claims"), "claims", s => { S.claims = collMap(s); });
-  watch(db.collection("club").doc("stats"), "stats", s => { S.stats = s.data()?.attended || {}; });
-  // Board check: config/board is readable only by people on it, so a permission error simply means "member".
-  db.collection("config").doc("board").onSnapshot(s => {
-    const emails = (s.data()?.emails || []).map(x => String(x).trim().toLowerCase());
-    S.admin = emails.includes((S.authUser?.email || "").toLowerCase()); S.loaded.board = true;
-    if (S.admin) startAdmin(); else markAdminLoaded();
-    render();
-  }, () => { S.admin = false; S.loaded.board = true; markAdminLoaded(); render(); });
+  db.collection("profiles").doc(S.uid).onSnapshot(s => { S.myProfile = s.exists ? s.data() : null; if (!s.metadata.fromCache) S.myProfileLoaded = true; render(); }, e => console.warn("profile", e));
 }
 
 render(true);
-if (String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")) {
-  S.setupNeeded = true; render(true);
-} else {
-  try {
-    const app = initializeApp(FIREBASE_CONFIG);
-    const fs = initializeFirestore(app, { ignoreUndefinedProperties: true });
-    auth = getAuth(app);
-    S.db = wrapDb(fs); S.fs = fs;
-    onAuthStateChanged(auth, u => {
-      S.ready = true;
-      if (!u) { S.authUser = null; S.uid = null; render(true); return; }
-      const first = !S.uid;
-      S.authUser = u; S.uid = u.uid;
-      if (first) startListeners();
-      render(true);
-    });
-  } catch (e) { console.error(e); S.noDb = true; S.ready = true; render(true); }
-}
+try {
+  const app = initializeApp(FIREBASE_CONFIG);
+  const fs = initializeFirestore(app, { ignoreUndefinedProperties: true });
+  auth = getAuth(app);
+  S.db = wrapDb(fs); S.fs = fs;
+  onAuthStateChanged(auth, u => {
+    S.ready = true;
+    if (!u) { S.authUser = null; S.uid = null; render(true); return; }
+    const first = !S.uid;
+    S.authUser = u; S.uid = u.uid;
+    if (first) startListeners();
+    render(true);
+  });
+} catch (e) { console.error(e); S.noDb = true; S.ready = true; render(true); }
 setInterval(() => render(), 15000);
 </script>
 </body>

@@ -4,10 +4,11 @@ rules_version = '2';
 // Who can do what:
 //   - Not signed in, or signed in with a non-Columbia Google account: nothing (board members excepted).
 //   - Member (Google account ending in columbia.edu, e.g. @columbia.edu or @gsb.columbia.edu):
-//       read the roster, sign-ups, published teams, cancellations, photos and the attendance leaderboard;
+//       read the roster, members directory, sign-ups, published teams, cancellations, tournaments and photos;
 //       link their account once to one member name; upload their own profile photo;
-//       sign up / drop out on their own record (only once they have a photo).
-//   - Board member (email listed in config/board, any Google account): everything.
+//       sign up / drop out of practices and tournaments on their own record (practices only once they have a photo);
+//       read and write their own My Profile (positions, notes, self-rating, female) — nobody else but the board sees it.
+//   - Board member (email listed in config/board.emails, any Google account): everything.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -32,15 +33,16 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/claims/$(slug)).data.uid == request.auth.uid;
     }
 
-    // Board list: only board members can see or change it.
+    // Board list (+ site admins who can draft teams): only board members can see or change it.
     match /config/board {
       allow read, write: if isBoard();
     }
 
-    // Roster names, leaderboard (club/stats), published teams, cancelled practices.
+    // Roster names, members directory, published teams, cancelled practices, tournaments.
     match /club/{id}      { allow read: if isMember(); allow write: if isBoard(); }
     match /teams/{id}     { allow read: if isMember(); allow write: if isBoard(); }
     match /practices/{id} { allow read: if isMember(); allow write: if isBoard(); }
+    match /tourn/{id}     { allow read: if isMember(); allow write: if isBoard(); }
 
     // Profile photos: small JPEG data URLs, one per member name. Members may set their own; board can do anything.
     match /photos/{slug} {
@@ -49,19 +51,28 @@ service cloud.firestore {
       allow create, update: if isColumbia() && ownsName(slug)
         && request.resource.data.keys().hasOnly(['data', 'at'])
         && request.resource.data.data is string
-        && request.resource.data.data.size() < 60000
+        && request.resource.data.data.size() < 80000
         && request.resource.data.data.matches('data:image/jpeg;base64,.*');
+    }
+
+    // My Profile: readable and writable only by its owner and the board.
+    match /profiles/{uid} {
+      allow read, write: if isBoard();
+      allow read: if isColumbia() && request.auth.uid == uid;
+      allow create, update: if isColumbia() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['player', 'positions', 'pos', 'notes', 'selfRating', 'female', 'updatedAt'])
+        && (!('notes' in request.resource.data) || request.resource.data.notes.size() <= 600);
     }
 
     // Name claims: claims/<player> = { uid }. One Google account per member name, created together with the
     // sign-up record. Members can create a claim only for the name on their own record; only the board can unlink.
     match /claims/{slug} {
       allow read: if isMember();
+      allow write: if isBoard();
       allow create: if isColumbia()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'at'])
         && getAfter(/databases/$(database)/documents/signups/$(request.auth.uid)).data.player == slug;
-      allow update, delete: if isBoard();
     }
 
     // Each person's sign-ups, keyed by their Google account. Members may only write their own record.
@@ -73,8 +84,9 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.player)).data.uid == request.auth.uid;
       }
       function shapeOk() {
-        return request.resource.data.keys().hasOnly(['player', 'name', 'isNew', 'practices', 'waitlisted', 'avatar'])
-          && (!('practices' in request.resource.data) || request.resource.data.practices.size() <= 20);
+        return request.resource.data.keys().hasOnly(['player', 'name', 'isNew', 'practices', 'waitlisted', 'tourn'])
+          && (!('practices' in request.resource.data) || request.resource.data.practices.size() <= 20)
+          && (!('tourn' in request.resource.data) || request.resource.data.tourn.size() <= 20);
       }
       function photoOk() {
         return !('practices' in request.resource.data)
@@ -88,7 +100,7 @@ service cloud.firestore {
         && (!('player' in resource.data) || request.resource.data.player == resource.data.player);
     }
 
-    // Levels, positions, no-show counts, draft teams, attendance log: board only.
+    // Levels, positions, no-show counts, female flags, board titles, draft teams, attendance log: board only.
     match /admin/{rest=**} {
       allow read, write: if isBoard();
     }
