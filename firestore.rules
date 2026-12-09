@@ -8,7 +8,7 @@ rules_version = '2';
 //       link their account once to one member name; upload their own profile photo;
 //       sign up / drop out of practices and tournaments on their own record (practices only once they have a photo);
 //       read and write their own My Profile (positions, notes, self-rating, female) — nobody else but the board sees it.
-//   - Board member (email listed in config/board.emails, any Google account): everything.
+//   - Board member (email listed in config/board.emails, or a Columbia account linked to a roster name with a board title): everything.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -18,10 +18,22 @@ service cloud.firestore {
     function boardDoc() {
       return /databases/$(database)/documents/config/board;
     }
+    // Board = email on config/board.emails, OR a Columbia account linked (claims) to a roster name whose
+    // board title is set in admin/players (set on the Members tab by the board).
     function isBoard() {
-      return signedIn()
-        && exists(boardDoc())
-        && request.auth.token.email.lower() in get(boardDoc()).data.emails;
+      return signedIn() && (emailBoard() || titleBoard());
+    }
+    function emailBoard() {
+      return exists(boardDoc()) && request.auth.token.email.lower() in get(boardDoc()).data.emails;
+    }
+    function titleBoard() {
+      let me = /databases/$(database)/documents/signups/$(request.auth.uid);
+      let slug = get(me).data.get('player', '');
+      return isColumbia()
+        && slug != ''
+        && get(/databases/$(database)/documents/claims/$(slug)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/admin/players).data.players.get(slug, {}).get('board', null) is string
+        && get(/databases/$(database)/documents/admin/players).data.players.get(slug, {}).get('board', null) != '';
     }
     function isColumbia() {
       return signedIn() && request.auth.token.email.lower().matches('.*@([a-z0-9-]+[.])*columbia[.]edu');

@@ -297,6 +297,7 @@ select.mv { padding: 2px 4px; font-size: 11.5px; border-radius: 5px; max-width: 
       <button type="button" id="tab-tourn" aria-selected="false">Tournaments</button>
       <button type="button" id="tab-dir" aria-selected="false">Members</button>
       <button type="button" id="tab-roster" aria-selected="false">Members</button>
+      <button type="button" id="tab-board" aria-selected="false">Board</button>
       <button type="button" id="tab-profile" aria-selected="false">My Profile</button>
     </nav>
   </header>
@@ -405,7 +406,8 @@ function nameOf(slug) {
 }
 function posOf(slug) { return S.info[slug]?.pos || "—"; }
 function myEmail() { return (S.authUser?.email || "").toLowerCase(); }
-/* Board member = Google email on the board list (config/board.emails, enforced by the database rules).
+/* Board member = (a) Google email on config/board.emails, or (b) a Columbia account linked to a roster name that has a
+   board title (set on the Members tab). Both are enforced by the database rules; titles reach members via club/directory.
    Board view = a board member who isn't previewing the member view. Members never receive positions, levels or draft teams. */
 function isBoard() { return !!S.admin; }
 function board() { return isBoard() && !S.preview; }
@@ -673,6 +675,7 @@ function render(force) {
   const a = document.activeElement;
   if (!force && a && (a.tagName === "INPUT" && a.type !== "checkbox" || a.tagName === "SELECT" || a.tagName === "TEXTAREA") && document.getElementById("app").contains(a)) { pending = true; return; }
   pending = false;
+  updateAdmin();
   renderMe(); renderNotices();
   const main = document.getElementById("main"); main.replaceChildren();
   const ok = !!(S.uid && S.loaded.board && allowedHere());
@@ -682,6 +685,10 @@ function render(force) {
   if ((S.tab === "roster" || S.tab === "player") && !board()) S.tab = "practices";
   if (S.tab === "dir" && board()) S.tab = "roster";
   if (S.tab === "profile" && !mySlug()) S.tab = "practices";
+  // Tournaments is parked for now (next big feature): the tab is hidden for everyone; data and code stay in place.
+  if (S.tab === "tourn") S.tab = "practices";
+  document.getElementById("tab-tourn").hidden = true;
+  document.getElementById("tab-board").setAttribute("aria-selected", S.tab === "board");
   document.getElementById("tab-profile").hidden = !mySlug();
   document.getElementById("tab-tourn").setAttribute("aria-selected", S.tab === "tourn");
   document.getElementById("tab-practices").textContent = board() ? "Practices" : "CBS FC Practice";
@@ -696,6 +703,7 @@ function render(force) {
   else if (S.tab === "profile") main.append(renderProfile());
   else if (S.tab === "tourn") main.append(renderTournaments());
   else if (S.tab === "dir") main.append(renderDirectory());
+  else if (S.tab === "board") main.append(renderBoardList());
   else main.append(...renderPractices());
   const dl = document.getElementById("roster-names");
   const names = Object.values(S.roster).map(p => p.name).sort((a, b) => a.localeCompare(b));
@@ -714,6 +722,7 @@ document.getElementById("tab-roster").onclick = () => { S.tab = "roster"; render
 document.getElementById("tab-profile").onclick = () => { S.tab = "profile"; render(true); };
 document.getElementById("tab-dir").onclick = () => { S.tab = "dir"; render(true); };
 document.getElementById("tab-tourn").onclick = () => { S.tab = "tourn"; render(true); };
+document.getElementById("tab-board").onclick = () => { S.tab = "board"; render(true); };
 
 /* ---------- My Profile (each member; position, notes and rating are readable only by them and the board) ---------- */
 const PROFILE_POS = [["DEF", "Defender"], ["MID", "Midfielder"], ["FWD", "Striker"], ["GK", "Goalie"]];
@@ -867,12 +876,6 @@ function renderMe() {
         ? h("button", { class: "btn link", type: "button", onclick: () => { S.editingMe = true; render(true); } }, "Change")
         : h("span", { class: "muted" }, "Wrong name? Ask a board member."),
       h("span", { style: "flex:1" }), signOutBtn));
-    const title = S.directory?.[slug]?.board;
-    if (title && !isBoard()) box.append(h("div", { class: "notice info", style: "margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center" },
-      S.myRequest
-        ? h("span", null, h("b", null, "Board access requested. "), "A board member will approve it shortly. The board view appears here as soon as they do.")
-        : [h("span", { style: "flex:1 1 260px" }, h("b", null, `You're listed on the board (${title}). `), "Request board access to manage practices, teams and members."),
-           h("button", { class: "btn primary small", type: "button", disabled: S.busy, onclick: () => act(() => S.db.collection("accessRequests").doc(S.uid).set({ email: myEmail(), player: slug, at: Date.now() }), "Request sent") }, "Request board access")]));
     return;
   }
   const inp = h("input", { type: "text", id: "me-name", list: "roster-names", placeholder: "Start typing your name", autocomplete: "off", "aria-label": "Your name" });
@@ -1300,6 +1303,34 @@ function autoTeams() {
   }
 }
 
+/* ---------- board titles ---------- */
+const BOARD_TITLES = ["President", "General Management", "Finance", "Events", "Marketing", "Tournaments", "Women's Team"];
+function boardSelect(slug, name, cur) {
+  const opts = [...BOARD_TITLES]; if (cur && !opts.includes(cur)) opts.push(cur);
+  const sel = h("select", { "aria-label": "Board title for " + name, id: "brd-" + slug, disabled: S.busy },
+    h("option", { value: "", selected: !cur }, "—"), opts.map(t => h("option", { value: t, selected: t === cur }, t)));
+  sel.onchange = () => act(() => setInfo({ [slug]: { board: sel.value || null } }), sel.value ? `${name} is on the board (${sel.value})` : `${name} removed from the board`);
+  return sel;
+}
+/* Board tab (everyone): who's on the board, grouped by role. Titles come from the members directory. */
+function renderBoardList() {
+  const titleOf = slug => (board() && S.loaded.info ? S.info[slug]?.board : S.directory?.[slug]?.board) || null;
+  const groups = new Map();
+  for (const slug of Object.keys(S.roster)) { const t = titleOf(slug); if (!t) continue; if (!groups.has(t)) groups.set(t, []); groups.get(t).push(slug); }
+  const order = [...BOARD_TITLES, ...[...groups.keys()].filter(t => !BOARD_TITLES.includes(t)).sort()];
+  const wrap = h("div", { style: "display:grid;gap:12px" });
+  wrap.append(h("h2", { class: "section", style: "margin:0" }, "Board"));
+  const shown = order.filter(t => groups.has(t));
+  if (!shown.length) { wrap.append(h("p", { class: "muted" }, S.loaded.directory ? "The board list hasn't been set up yet." : "Loading…")); return wrap; }
+  for (const t of shown) {
+    const people = groups.get(t).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    wrap.append(h("section", { class: "panel pcard" },
+      h("h3", { class: "ptitle", style: "font-size:1.15rem" }, t + (people.length > 1 && t === "President" ? "s" : "")),
+      h("div", { class: "names", style: "margin:0" }, people.map(s => h("div", { class: "who", style: "padding:4px 0" }, avatar(s, "av md"), nameEl(s, ""))))));
+  }
+  return wrap;
+}
+
 /* ---------- roster (board only) ---------- */
 function renderRoster() {
   const wrap = h("div", { style: "display:grid;gap:12px" });
@@ -1370,7 +1401,7 @@ function renderRoster() {
             h("button", { class: "btn link", type: "button", disabled: S.busy, onclick: () => { S.editName = slug; S.confirmDel = null; render(true); } }, "Edit name"),
             isMe ? null : h("button", { class: "btn link dangerlink", type: "button", disabled: S.busy, onclick: () => { S.confirmDel = slug; S.editName = null; render(true); } }, "Delete")));
       }
-      return h("tr", null, h("td", null, nameCell), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "c" }, fem), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, inf.board ? h("span", { class: "board", text: inf.board }) : null),
+      return h("tr", null, h("td", null, nameCell), h("td", null, pos), h("td", null, lv, S.levels[slug] == null ? h("span", { class: "muted" }, " (unset)") : null), h("td", { class: "c" }, fem), h("td", { class: "n" }, inf.attended || 0), h("td", { class: "n" }, inf.noShows ? h("span", { class: "ns" }, inf.noShows) : 0), h("td", null, boardSelect(slug, p.name, inf.board)),
         h("td", { class: "wrapcell" }, theirs ? [profPositions(theirs).length ? h("span", { class: "picked" }, "Plays " + profPositions(theirs).map(p => POS_WORD[p]).join(", ")) : null, SELF_RATINGS[theirs.selfRating - 1] ? h("span", { class: "picked" }, "Self-rated: " + SELF_RATINGS[theirs.selfRating - 1]) : null, theirs.notes ? h("span", { class: "pnotes", text: theirs.notes }) : null] : h("span", { class: "muted" }, "—")));
     }));
   }
@@ -1764,6 +1795,7 @@ function markAdminLoaded() { for (const k of ["levels", "info", "drafts", "log",
 function startAdmin() {
   if (adminStarted) return; adminStarted = true;
   const db = S.db;
+  for (const k of ["levels", "info", "drafts", "log", "allProfiles"]) S.loaded[k] = false; // never act on empty board data
   watch(db.collection("profiles"), "allProfiles", s => { S.allProfiles = collMap(s); });
   watch(db.collection("admin").doc("levels"), "levels", s => { S.levelsExists = s.exists; S.levels = s.data()?.levels || {}; });
   watch(db.collection("admin").doc("players"), "info", s => { S.infoExists = s.exists; S.info = s.data()?.players || {}; });
@@ -1771,16 +1803,30 @@ function startAdmin() {
   watch(db.collection("admin/log/practices"), "log", s => { S.log = collMap(s); });
   watch(db.collection("accessRequests"), "requests", s => { S.requests = collMap(s); });
 }
+let cfgUnsub = null, cfgOk = false;
+function watchBoardCfg() {
+  if (cfgUnsub) cfgUnsub();
+  // config/board is readable only by board members, so a permission error simply means "not (yet) board".
+  cfgUnsub = S.db.collection("config").doc("board").onSnapshot(s => {
+    cfgOk = true; S.boardCfg = s.data() || {};
+    S.emailBoard = (S.boardCfg.emails || []).map(x => String(x).trim().toLowerCase()).includes(myEmail());
+    S.cfgResolved = true; render();
+  }, () => { cfgOk = false; S.boardCfg = {}; S.emailBoard = false; S.cfgResolved = true; render(); });
+}
+function titleBoard() {
+  const s = mySlug();
+  return !!(s && columbiaEmail(S.authUser?.email) && S.directory?.[s]?.board && S.claims[s]?.uid === S.uid);
+}
+function updateAdmin() {
+  if (!S.uid) return;
+  S.admin = !!(S.emailBoard || titleBoard());
+  S.loaded.board = !!S.cfgResolved && (S.admin || !!(S.loaded.directory && S.loaded.claims && S.loaded.signups));
+  if (S.admin) { startAdmin(); if (!cfgOk && !S.cfgRetried) { S.cfgRetried = true; setTimeout(watchBoardCfg, 0); } }
+  else if (S.loaded.board && !adminStarted) markAdminLoaded();
+}
 function startListeners() {
   const db = S.db;
-  // Board check first: config/board is readable only by people on it, so a permission error simply means "member".
-  db.collection("config").doc("board").onSnapshot(s => {
-    S.boardCfg = s.data() || {};
-    const emails = (S.boardCfg.emails || []).map(x => String(x).trim().toLowerCase());
-    S.admin = emails.includes(myEmail()); S.loaded.board = true;
-    if (S.admin) startAdmin(); else markAdminLoaded();
-    render();
-  }, () => { S.admin = false; S.boardCfg = {}; S.loaded.board = true; markAdminLoaded(); render(); });
+  watchBoardCfg();
   watch(db.collection("club").doc("roster"), "roster", s => { S.rosterExists = s.exists; S.rosterAll = s.data()?.players || {}; S.roster = Object.fromEntries(Object.entries(S.rosterAll).filter(([, p]) => p && p.name && !p.removed)); });
   watch(db.collection("signups"), "signups", s => { S.signups = collMap(s); });
   watch(db.collection("teams"), "teams", s => { S.teams = collMap(s); });
